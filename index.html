@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vetro Power — Sales & Material Control</title>
+<meta name="robots" content="noindex,nofollow">
+<script>window.VP_API_URL = 'https://script.google.com/macros/s/AKfycbz89wmzRKx489-xf7lUJOIKhpn_CthnnY6ByTwu6AnFGd4l9ELNmyx2KXOwZitr9NfZ/exec';</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0F4C5C;--teal-d:#0A3843;--teal-l:#E6EFF1;--gold:#C9A227;--gold-l:#FBF4DC;--ink:#1B2B30;--mute:#5B6B70;--line:#E3E8E9;--bg:#F4F6F6;--card:#fff;
+--red:#B42318;--red-l:#FDECEA;--amber:#8A6D0B;--amber-l:#FEF6DA;--green:#1E7B4F;--green-l:#E5F4EC;--blue:#1F5FA8;--blue-l:#E8F0FB;--violet:#5B3FA8;--violet-l:#EFEAFB;--grey-l:#EEF1F2;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.center{min-height:100vh;display:grid;place-items:center}
+.spinner{width:34px;height:34px;border:3px solid var(--teal-l);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.input{width:100%;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;outline:none}
+.input:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.input:disabled{background:#F7F9F9;color:var(--mute)}
+textarea.input{resize:vertical;min-height:60px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field>label{font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.hint{font-size:12px;color:var(--mute)}
+.btn{border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:var(--teal-d)}
+.btn-gold{background:var(--gold);color:var(--ink)}.btn-gold:hover{filter:brightness(.95)}
+.btn-line{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn-line:hover{border-color:var(--teal)}
+.btn-ghost{background:transparent;color:var(--mute)}.btn-ghost:hover{background:var(--grey-l)}
+.btn-danger{background:transparent;color:var(--red)}.btn-danger:hover{background:var(--red-l)}
+.btn-sm{padding:5px 10px;font-size:12.5px}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--red);font-size:13px;min-height:18px}
+/* login */
+.login-card{width:min(400px,calc(100vw - 32px));background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(15,76,92,.12);overflow:hidden}
+.login-head{background:var(--teal);color:#fff;padding:24px 28px;border-bottom:4px solid var(--gold)}
+.login-head h1{margin:0;font-size:20px}.login-head p{margin:6px 0 0;opacity:.8;font-size:13px}
+.login-body{padding:22px 28px 26px}
+/* top */
+.top{background:var(--teal);color:#fff;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:20}
+.top-in{max-width:1280px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--gold);color:var(--teal-d);display:grid;place-items:center;font-weight:700;flex:none}
+.brand{font-weight:700;font-size:16px;white-space:nowrap}
+.spacer{flex:1}
+.me{display:flex;align-items:center;gap:8px;font-size:13px}
+.role{background:rgba(201,162,39,.22);color:#F5DC8A;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:600}
+.top .btn-ghost{color:#D6E4E7}.top .btn-ghost:hover{background:rgba(255,255,255,.1)}
+.nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:53px;z-index:19}
+.nav-in{max-width:1280px;margin:0 auto;padding:0 20px;display:flex;gap:2px;overflow-x:auto}
+.nav button{border:0;background:none;padding:12px 14px;font-weight:600;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.nav button.on{color:var(--teal);border-bottom-color:var(--gold)}
+.nav .badge{background:var(--red);color:#fff;border-radius:10px;padding:0 6px;font-size:11px;margin-left:5px}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 20px 60px}
+h2.title{margin:0 0 4px;font-size:20px}
+.sub{color:var(--mute);margin:0 0 16px}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .n{font-size:23px;font-weight:700;line-height:1.15}
+.kpi .l{font-size:12px;color:var(--mute);margin-top:3px}
+.kpi.red .n{color:var(--red)}.kpi.amber .n{color:var(--amber)}.kpi.green .n{color:var(--green)}.kpi.gold .n{color:#9C7B12}
+/* cards & tables */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
+.card-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:#FAFBFB}
+.card-h h3{margin:0;font-size:14.5px}
+.card-b{padding:14px 16px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar .input{width:auto;min-width:150px}
+.toolbar .search{flex:1;min-width:180px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);text-align:left;font-weight:600;padding:9px 12px;border-bottom:1px solid var(--line);background:#FAFBFB;white-space:nowrap}
+.tbl td b{word-break:normal}
+.drawer .tbl td:first-child,.modal .tbl td:first-child{min-width:190px}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:#F8FAFA}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl .muted{color:var(--mute);font-size:12.5px}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:20px;padding:3px 9px;white-space:nowrap}
+.st-Open{background:var(--grey-l);color:var(--mute)}
+.st-MaterialOut{background:var(--blue-l);color:var(--blue)}
+.st-Completed{background:var(--amber-l);color:var(--amber)}
+.st-Reconciled{background:var(--violet-l);color:var(--violet)}
+.st-Closed{background:var(--green-l);color:var(--green)}
+.st-Cancelled{background:var(--grey-l);color:#8A9599;text-decoration:line-through}
+.st-Pending{background:var(--amber-l);color:var(--amber)}.st-PartlyIssued{background:var(--blue-l);color:var(--blue)}.st-Issued{background:var(--green-l);color:var(--green)}.st-Rejected{background:var(--red-l);color:var(--red)}
+.st-Active{background:var(--green-l);color:var(--green)}.st-Blocked{background:var(--red-l);color:var(--red)}
+.flag{color:var(--red);font-weight:600}
+.ok{color:var(--green);font-weight:600}
+.warn{background:var(--red-l);color:var(--red);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.note{background:var(--gold-l);color:var(--amber);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.info{background:var(--teal-l);color:var(--teal);border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.empty{text-align:center;color:var(--mute);padding:36px 16px}
+.act-list .item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.act-list .item:hover{background:#F8FAFA}.act-list .item:last-child{border-bottom:0}
+.act-list .dot{width:8px;height:8px;border-radius:50%;flex:none}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,30,36,.38);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(860px,100vw);background:var(--bg);z-index:50;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.15);animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+.d-head{background:#fff;padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px}
+.d-head h3{margin:0;font-size:17px}
+.d-body{flex:1;overflow:auto;padding:16px 20px}
+.steps{display:flex;gap:0;margin:10px 0 2px;flex-wrap:wrap}
+.step{font-size:11.5px;font-weight:600;color:#9AA7AB;padding:4px 10px 4px 0;display:flex;align-items:center;gap:6px}
+.step i{width:18px;height:18px;border-radius:50%;border:2px solid #C9D3D5;display:grid;place-items:center;font-style:normal;font-size:10px}
+.step.done{color:var(--teal)}.step.done i{background:var(--teal);border-color:var(--teal);color:#fff}
+.step.now{color:var(--ink)}.step.now i{border-color:var(--gold);background:var(--gold-l)}
+.step+.step:before{content:'';width:14px;height:2px;background:#D5DDDF;margin-right:4px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px}
+.facts div b{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+/* modal */
+.modal-wrap{position:fixed;inset:0;background:rgba(10,30,36,.45);z-index:70;display:grid;place-items:center;padding:16px}
+.modal{background:#fff;border-radius:12px;width:min(760px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal.sm{width:min(460px,100%)}
+.m-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.m-head h3{margin:0;font-size:16px;flex:1}
+.m-body{padding:16px 18px;overflow:auto}
+.m-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+.qty{width:78px;text-align:right}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw}
+.toast.bad{background:var(--red)}
+/* sales cycle */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:6px 13px;font-weight:600;color:var(--mute);cursor:pointer;font-size:13px}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}.chip .badge{background:var(--red);color:#fff;border-radius:10px;padding:0 6px;font-size:11px}
+.lk{color:var(--teal);font-weight:600;text-decoration:none}.lk:hover{text-decoration:underline}.lk.wa{color:var(--green);font-size:12px}
+.pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin:-6px 0 16px;color:var(--mute);font-size:13px}
+.sg-New{background:var(--grey-l);color:var(--mute)}.sg-Contacted{background:var(--blue-l);color:var(--blue)}.sg-Quoted{background:var(--amber-l);color:var(--amber)}
+.sg-Won{background:var(--green-l);color:var(--green)}.sg-Lost{background:var(--red-l);color:var(--red)}.sg-Dealer{background:var(--violet-l);color:var(--violet)}
+.q-Draft{background:var(--grey-l);color:var(--mute)}.q-Sent{background:var(--blue-l);color:var(--blue)}.q-Won{background:var(--green-l);color:var(--green)}.q-Lost{background:var(--red-l);color:var(--red)}
+.st-Inactive{background:var(--grey-l);color:#8A9599}
+img.qph{width:80px;height:60px;object-fit:cover;border-radius:6px;display:block}
+#qItems td{vertical-align:top}#qItems .input{min-width:0}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.facts{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){
+  .wrap{padding:14px 12px 50px}.top-in{padding:10px 12px;gap:8px}.nav-in{padding:0 8px}.me,#refreshBtn{display:none}
+  .brand{font-size:15px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .grid2,.grid3{grid-template-columns:1fr}
+  .tbl .hide-m{display:none}
+  .toolbar .input{flex:1}
+}
+</style>
+</head>
+<body>
+<div id="boot" class="center"><div class="spinner"></div></div>
+
+<section id="login" class="center" hidden>
+  <div class="login-card">
+    <div class="login-head"><h1 id="loginTitle">Material Control</h1><p>Vetro Power site material — request, issue, return, reconcile</p></div>
+    <form class="login-body" id="loginForm">
+      <div class="field"><label for="lgEmail">Work email</label><input class="input" id="lgEmail" type="email" required autocomplete="username"></div>
+      <div class="field"><label for="lgCode">Access code</label><input class="input" id="lgCode" type="password" inputmode="numeric" required autocomplete="current-password"></div>
+      <div class="err" id="lgErr"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" id="lgBtn" type="submit">Sign in</button>
+    </form>
+  </div>
+</section>
+
+<section id="app" hidden>
+  <header class="top"><div class="top-in">
+    <div class="mark">V</div><div class="brand" id="brand">Material Control</div>
+    <div class="spacer"></div>
+    <div class="me"><span class="nm" id="meName"></span><span class="role" id="meRole"></span></div>
+    <button class="btn btn-ghost btn-sm" id="refreshBtn" title="Refresh">↻</button>
+    <button class="btn btn-ghost btn-sm" id="logoutBtn">Sign out</button>
+  </div></header>
+  <nav class="nav"><div class="nav-in" id="nav"></div></nav>
+  <main class="wrap" id="view"></main>
+</section>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden></aside>
+<div class="modal-wrap" id="modalWrap" hidden><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ============ hosting: when this page runs outside Apps Script (Cloudflare Pages), send calls to the web app API ============ */
+(function () {
+  if ((window.google && google.script && google.script.run) || !window.VP_API_URL) return;
+  const runner = (ok, bad) => new Proxy({}, { get: (t, fn) => {
+    if (fn === 'withSuccessHandler') return h => runner(h, bad);
+    if (fn === 'withFailureHandler') return h => runner(ok, h);
+    return (...args) => fetch(window.VP_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+      .then(r => r.json()).then(o => o.ok ? ok && ok(o.data) : bad && bad(new Error(o.error))).catch(e => bad && bad(new Error('Could not reach the server — check your internet connection.')));
+  } });
+  window.google = { script: { run: runner(null, null) } };
+})();
+/* ============ API ============ */
+const TOKEN_KEY = 'vp_mc_token';
+let TOKEN = ''; try { TOKEN = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+function api(fn, ...args) {
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](TOKEN, ...args));
+}
+function apiNoToken(fn, ...args) {
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+}
+function saveToken(t) { TOKEN = t || ''; try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+function errMsg(e) { return String((e && e.message) || e).replace(/^Error:\s*/, ''); }
+
+/* ============ helpers ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const opt = (v, l, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(l == null ? v : l)}</option>`;
+const inr = n => { n = Math.round(Number(n) || 0); return (n < 0 ? '−₹' : '₹') + Math.abs(n).toLocaleString('en-IN'); };
+const q = n => { n = Number(n) || 0; return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/, '').replace(/\.$/, ''); };
+const pn = s => String(s == null ? '' : s).replace(/^Vetro Power\s+/i, '');
+const pillSt = s => `<span class="pill st-${String(s).replace(/\s/g, '')}">${esc(s)}</span>`;
+const dmy = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' }) : '—';
+function toast(m, bad) { const t = $('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 3800); }
+function show(v) { ['boot', 'login', 'app'].forEach(x => $(x).hidden = x !== v); }
+
+const S = { b: null, view: 'home', f: { q: '', status: 'active', loc: '' }, openJob: null };
+
+/* ============ boot ============ */
+async function start() {
+  if (!(window.google && google.script && google.script.run)) {
+    show('login');
+    $('loginForm').innerHTML = '<div class="warn" style="margin:0"><b>This page only works through the Google Apps Script web app link.</b><br><br>You opened the Index.html file directly, so it cannot reach the Google Sheet.<br><br>Open the link from <b>Deploy › Manage deployments › Web app URL</b> (it ends in <b>/exec</b>), or use <b>Material Control › Show web app link</b> in the Google Sheet.</div>';
+    return;
+  }
+  show('boot');
+  try {
+    const me = await apiNoToken('whoAmI', TOKEN);
+    if (!me) { saveToken(''); show('login'); return; }
+    await load();
+  } catch (e) { show('login'); $('lgErr').textContent = errMsg(e); }
+}
+async function load(keepJob) {
+  try {
+    const both = await Promise.all([api('getBootstrap'), api('crmBoot').catch(() => null)]);
+    S.b = both[0]; S.c = both[1];
+    renderShell(); render();
+    if (keepJob && S.openJob) openJob(S.openJob);
+    show('app');
+  } catch (e) {
+    if (errMsg(e) === 'SESSION_EXPIRED') { saveToken(''); show('login'); return; }
+    toast(errMsg(e), true);
+  }
+}
+$('loginForm').onsubmit = async ev => {
+  ev.preventDefault(); $('lgErr').textContent = ''; $('lgBtn').disabled = true;
+  try { const r = await apiNoToken('login', $('lgEmail').value, $('lgCode').value); saveToken(r.token); $('lgCode').value = ''; await load(); }
+  catch (e) { $('lgErr').textContent = errMsg(e); }
+  $('lgBtn').disabled = false;
+};
+$('logoutBtn').onclick = async () => { await apiNoToken('logout', TOKEN).catch(() => {}); saveToken(''); show('login'); };
+$('refreshBtn').onclick = () => load(true).then(() => toast('Up to date'));
+
+/* ============ derived ============ */
+const P = () => S.b.perms;
+const job = id => S.b.jobs.find(j => j.id === id);
+const reqsOf = id => S.b.requests.filter(r => r.jobId === id);
+const movsOf = id => S.b.movements.filter(m => m.jobId === id);
+const prod = k => S.b.products.find(p => p.key === k);
+const pendingReqs = () => S.b.requests.filter(r => (r.status === 'Pending' || r.status === 'Partly Issued') && ['Open', 'Material Out'].includes((job(r.jobId) || {}).status));
+const returnJobs = () => S.b.jobs.filter(j => j.status === 'Completed' || (j.status === 'Material Out' && j.recon.totals.outstandingContainers > 0));
+const daysSince = d => d ? Math.floor((Date.parse(S.b.today) - Date.parse(d)) / 864e5) : 0;
+
+function navItems() {
+  const p = P(), items = [['home', 'Overview'], ['jobs', 'Jobs']];
+  if (p.issue) items.push(['issue', 'Issue queue', pendingReqs().length]);
+  if (p.returns) items.push(['returns', 'Returns', S.b.jobs.filter(j => j.status === 'Completed').length]);
+  if (p.close || S.b.user.role === 'Admin') items.push(['recon', 'Reconcile & close', S.b.jobs.filter(j => j.status === 'Reconciled').length]);
+  items.push(['stock', 'Stock']);
+  if (S.b.checks && S.b.user.role !== 'Sales') items.push(['check', 'Stock check', S.b.checks.filter(c => c.gap > 0).length]);
+  items.push(['appl', 'Applicators']);
+  if (S.c && S.c.can.leads) items.splice(1, 0, ['leads', 'Leads', S.c.followUpsDue], ['quotes', 'Quotes']);
+  if (S.c && S.c.can.marketing) items.push(['mkt', 'Marketing']);
+  if (S.c && S.c.can.team) items.push(['team', 'Team']);
+  return items;
+}
+function renderShell() {
+  const b = S.b;
+  document.title = b.app; $('brand').textContent = b.app; $('loginTitle').textContent = b.app;
+  $('meName').textContent = b.user.name; $('meRole').textContent = b.user.role;
+  if (!navItems().some(n => n[0] === S.view)) S.view = 'home';
+  $('nav').innerHTML = navItems().map(([k, l, n]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''}">${l}${n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
+}
+$('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.view = b.dataset.v; renderShell(); render(); window.scrollTo(0, 0); };
+function render() { ({ home: vHome, jobs: vJobs, issue: vIssue, returns: vReturns, recon: vRecon, stock: vStock, check: vCheck, appl: vAppl, leads: vLeads, quotes: vQuotes, mkt: vMkt, team: vTeam })[S.view](); }
+
+/* ============ views ============ */
+function kpis(list) { return `<div class="kpis">${list.map(k => `<div class="kpi ${k.c || ''}"><div class="n">${k.n}</div><div class="l">${k.l}</div></div>`).join('')}</div>`; }
+
+function vHome() {
+  const b = S.b, r = b.user.role, J = b.jobs;
+  const active = J.filter(j => ['Open', 'Material Out', 'Completed', 'Reconciled'].includes(j.status));
+  const outC = J.reduce((a, j) => a + (['Material Out', 'Completed'].includes(j.status) ? j.recon.totals.outstandingContainers : 0), 0);
+  const lateRet = J.filter(j => j.status === 'Completed' && daysSince(j.completed) > b.graceDays);
+  const flagged = J.filter(j => j.status === 'Reconciled' && j.recon.flagCount);
+  const blocked = b.applicators.filter(a => a.gate.blocked);
+  let k;
+  if (b.seeCost) {
+    const outVal = J.reduce((a, j) => a + (['Material Out', 'Completed'].includes(j.status) ? j.recon.lines.reduce((s, L) => s + L.outstanding * (L.cost || 0), 0) : 0), 0);
+    const varVal = J.filter(j => j.status === 'Reconciled').reduce((a, j) => a + j.recon.totals.suggestedRecovery, 0);
+    const gapVal = (b.checks || []).filter(c => c.gap > 0).reduce((a, c) => a + (c.value || 0), 0);
+    k = [{ n: inr(outVal), l: 'Material out on sites' }, { n: J.filter(j => j.status === 'Reconciled').length, l: 'Jobs waiting to close', c: 'gold' },
+      { n: inr(varVal), l: 'Unexplained variance to review', c: varVal ? 'red' : 'green' }, { n: inr(gapVal), l: 'Stock-count shortfall (recent syncs)', c: gapVal ? 'red' : 'green' }];
+  } else if (r === 'Inventory') {
+    k = [{ n: pendingReqs().length, l: 'Request lines to issue', c: 'gold' }, { n: J.filter(j => j.status === 'Completed').length, l: 'Jobs awaiting returns', c: 'amber' },
+      { n: q(outC), l: 'Containers out on sites' }, { n: blocked.length, l: 'Applicators blocked', c: blocked.length ? 'red' : 'green' }];
+  } else {
+    k = [{ n: active.length, l: 'Active jobs' }, { n: J.filter(j => j.status === 'Material Out').length, l: 'Material on site', c: 'gold' },
+      { n: S.b.requests.filter(x => x.status === 'Pending').length, l: 'Requests waiting for stores', c: 'amber' }, { n: blocked.length, l: 'Applicators blocked', c: blocked.length ? 'red' : 'green' }];
+  }
+  const todo = [];
+  if (P().issue) pendingReqs().forEach(x => todo.push({ j: x.jobId, c: 'var(--gold)', t: `Issue ${pn(x.product)} × ${q(x.requested - x.issued)}`, s: `${x.jobId} · ${(job(x.jobId) || {}).client} · requested by ${x.by}` }));
+  if (P().returns) J.filter(j => j.status === 'Completed').forEach(j => todo.push({ j: j.id, c: daysSince(j.completed) > b.graceDays ? 'var(--red)' : 'var(--amber)', t: `Collect returns & empties — ${j.client}`, s: `${j.id} · ${j.applicator} · ${q(j.recon.totals.outstandingContainers)} container(s) still out · completed ${daysSince(j.completed)}d ago` }));
+  if (P().close) J.filter(j => j.status === 'Reconciled').forEach(j => todo.push({ j: j.id, c: j.recon.flagCount ? 'var(--red)' : 'var(--green)', t: `Review & close — ${j.client}`, s: `${j.id} · ${j.recon.flagCount ? j.recon.flagCount + ' flagged line(s) · ' + inr(j.recon.totals.suggestedRecovery) : 'no variance'}` }));
+  if (P().complete) J.filter(j => j.status === 'Material Out').forEach(j => todo.push({ j: j.id, c: j.target && j.target < b.today ? 'var(--red)' : 'var(--blue)', t: `Mark completed when done — ${j.client}`, s: `${j.id} · ${j.applicator} · target ${dmy(j.target)}` }));
+  if (P().request) J.filter(j => j.status === 'Open' && !reqsOf(j.id).length).forEach(j => todo.push({ j: j.id, c: 'var(--mute)', t: `Raise material request — ${j.client}`, s: j.id }));
+  $('view').innerHTML = `<h2 class="title">Hello, ${esc(b.user.name.split(' ')[0])}</h2>
+    <p class="sub">${b.lastSync ? 'Stock last synced ' + esc(b.lastSync) : 'Stock not synced yet'} · Tolerance ${b.tolerance}% · Returns due within ${b.graceDays} days of completion</p>
+    ${kpis(k)}
+    ${lateRet.length && P().returns ? `<div class="warn"><b>${lateRet.length} job(s) past the ${b.graceDays}-day return window.</b> Their applicators are blocked from new material until leftovers and empties come back.</div>` : ''}
+    ${flagged.length && P().close ? `<div class="note"><b>${flagged.length} reconciled job(s) have flagged variance.</b> Review them under Reconcile &amp; close.</div>` : ''}
+    <div class="card"><div class="card-h"><h3>Needs your action</h3><span class="hint">${todo.length}</span></div>
+      <div class="act-list">${todo.length ? todo.slice(0, 40).map(t => `<div class="item" data-job="${esc(t.j)}"><span class="dot" style="background:${t.c}"></span><div style="min-width:0"><div style="font-weight:600">${esc(t.t)}</div><div class="hint">${esc(t.s)}</div></div></div>`).join('') : '<div class="empty">Nothing waiting on you.</div>'}</div></div>`;
+}
+
+function vJobs() {
+  const f = S.f, b = S.b, qq = f.q.toLowerCase();
+  const list = b.jobs.filter(j => (f.status === 'all' || (f.status === 'active' ? !['Closed', 'Cancelled'].includes(j.status) : j.status === f.status)) &&
+    (!qq || [j.id, j.client, j.site, j.city, j.applicator, j.pi, j.salesOwner].join(' ').toLowerCase().includes(qq)))
+    .sort((a, c) => c.id.localeCompare(a.id));
+  $('view').innerHTML = `<h2 class="title">Jobs</h2><p class="sub">Every site job and where its material stands.</p>
+  <div class="toolbar"><select class="input" id="fSt">${opt('active', 'Active jobs', f.status === 'active')}${opt('all', 'All jobs', f.status === 'all')}${b.lists.jobStatus.map(s => opt(s, s, f.status === s)).join('')}</select>
+    <input class="input search" id="fQ" placeholder="Search client, site, applicator, PI…" value="${esc(f.q)}">
+    ${P().createJob ? '<button class="btn btn-gold" id="newJob">+ New job</button>' : ''}</div>
+  <div class="card scroll">${list.length ? `<table class="tbl"><thead><tr><th>Job</th><th>Client / site</th><th class="hide-m">Applicator</th><th>Status</th><th class="num hide-m">Area</th><th class="num">Out</th><th>Variance</th></tr></thead><tbody>
+  ${list.map(j => `<tr class="click" data-job="${esc(j.id)}"><td><b>${esc(j.id)}</b><div class="muted">${esc(j.salesOwner)}</div></td>
+    <td>${esc(j.client)}<div class="muted">${esc([j.site, j.city].filter(Boolean).join(', '))}</div></td>
+    <td class="hide-m">${esc(j.applicator)}${j.gate && j.gate.blocked ? ' <span class="pill st-Blocked">Blocked</span>' : ''}</td>
+    <td>${pillSt(j.status)}</td><td class="num hide-m">${q(j.area)}${j.areaDone ? `<div class="muted">done ${q(j.areaDone)}</div>` : ''}</td>
+    <td class="num">${j.recon.totals.outstandingContainers ? q(j.recon.totals.outstandingContainers) : '—'}</td>
+    <td>${['Reconciled', 'Closed'].includes(j.status) ? (j.recon.flagCount ? `<span class="flag">⚠ ${j.recon.flagCount} line(s)${b.seeCost ? ' · ' + inr(j.recon.totals.suggestedRecovery) : ''}</span>` : '<span class="ok">✓ OK</span>') : '<span class="muted">—</span>'}</td></tr>`).join('')}
+  </tbody></table>` : '<div class="empty">No jobs match.</div>'}</div>`;
+  $('fSt').onchange = e => { f.status = e.target.value; vJobs(); };
+  $('fQ').oninput = e => { f.q = e.target.value; const p = e.target.selectionStart; vJobs(); $('fQ').focus(); $('fQ').setSelectionRange(p, p); };
+  if ($('newJob')) $('newJob').onclick = () => jobForm();
+}
+
+function vIssue() {
+  const groups = {};
+  pendingReqs().forEach(r => (groups[r.jobId] = groups[r.jobId] || []).push(r));
+  const ids = Object.keys(groups).sort();
+  $('view').innerHTML = `<h2 class="title">Issue queue</h2><p class="sub">Issue only against these requests. Nothing leaves the store without one.</p>
+  ${ids.length ? ids.map(id => { const j = job(id); return `<div class="card"><div class="card-h"><h3>${esc(id)} · ${esc(j.client)}</h3><span class="hint">${esc(j.applicator)}</span><div class="spacer"></div>
+    ${j.gate.blocked ? '<span class="pill st-Blocked">Applicator blocked</span>' : ''}<button class="btn btn-primary btn-sm" data-issue="${esc(id)}">Issue material</button></div>
+    ${j.gate.blocked ? `<div class="card-b" style="padding-bottom:0"><div class="warn" style="margin:0">${esc(j.gate.reason)}</div></div>` : ''}
+    <div class="scroll"><table class="tbl"><thead><tr><th>Product</th><th>Location</th><th class="num">Requested</th><th class="num">Issued</th><th class="num">Available</th><th class="hide-m">By</th></tr></thead><tbody>
+    ${groups[id].map(r => { const p = prod(r.key) || {}; const rem = r.requested - r.issued; return `<tr><td><b>${esc(pn(r.product))}</b>${r.note ? `<div class="muted">${esc(r.note)}</div>` : ''}</td><td>${esc(r.location)}</td><td class="num">${q(r.requested)}</td><td class="num">${q(r.issued)}</td><td class="num ${p.available < rem ? 'flag' : ''}">${q(p.available)}</td><td class="hide-m muted">${esc(r.by)}<br>${esc(r.at)}</td></tr>`; }).join('')}
+    </tbody></table></div></div>`; }).join('') : '<div class="card"><div class="empty">No pending requests.</div></div>'}`;
+}
+
+function vReturns() {
+  const list = returnJobs().sort((a, c) => (c.status === 'Completed') - (a.status === 'Completed') || a.id.localeCompare(c.id));
+  $('view').innerHTML = `<h2 class="title">Returns</h2><p class="sub">Every container that went out must come back: sealed, part-used, or as an empty. Unreturned containers are charged to the job.</p>
+  <div class="card scroll">${list.length ? `<table class="tbl"><thead><tr><th>Job</th><th class="hide-m">Applicator</th><th>Status</th><th class="num">Out</th><th class="hide-m">Due</th><th></th></tr></thead><tbody>
+  ${list.map(j => { const late = j.status === 'Completed' && daysSince(j.completed) > S.b.graceDays; return `<tr class="click" data-job="${esc(j.id)}"><td><b>${esc(j.id)}</b><div class="muted">${esc(j.client)}</div></td><td class="hide-m">${esc(j.applicator)}</td><td>${pillSt(j.status)}</td>
+    <td class="num"><b>${q(j.recon.totals.outstandingContainers)}</b></td>
+    <td class="hide-m">${j.status === 'Completed' ? `<span class="${late ? 'flag' : ''}">${late ? 'Overdue · ' : ''}completed ${daysSince(j.completed)}d ago</span>` : '<span class="muted">job running</span>'}</td>
+    <td class="num"><button class="btn btn-line btn-sm" data-ret="${esc(j.id)}">Log return</button></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">No material is out on site.</div>'}</div>`;
+}
+
+function vRecon() {
+  const list = S.b.jobs.filter(j => j.status === 'Reconciled').sort((a, c) => c.recon.flagCount - a.recon.flagCount);
+  const closed = S.b.jobs.filter(j => j.status === 'Closed').sort((a, c) => c.id.localeCompare(a.id)).slice(0, 30);
+  const sc = S.b.seeCost;
+  $('view').innerHTML = `<h2 class="title">Reconcile &amp; close</h2><p class="sub">Returns are in. Check usage against the area done, then decide: OK, recover from the applicator, bill the client, or write off.</p>
+  <div class="card scroll"><div class="card-h"><h3>Waiting to close</h3><span class="hint">${list.length}</span></div>${list.length ? `<table class="tbl"><thead><tr><th>Job</th><th>Applicator</th><th class="num">Area done</th>${sc ? '<th class="num">Issued</th><th class="num">Used</th><th class="num">Unaccounted</th><th class="num">Over-use</th>' : ''}<th>Result</th></tr></thead><tbody>
+  ${list.map(j => { const t = j.recon.totals; return `<tr class="click" data-job="${esc(j.id)}"><td><b>${esc(j.id)}</b><div class="muted">${esc(j.client)}</div></td><td>${esc(j.applicator)}</td><td class="num">${q(j.areaDone)} sq ft</td>
+    ${sc ? `<td class="num">${inr(t.issuedValue)}</td><td class="num">${inr(t.usedValue)}</td><td class="num ${t.missingValue ? 'flag' : ''}">${inr(t.missingValue)}</td><td class="num ${t.excessValue ? 'flag' : ''}">${inr(t.excessValue)}</td>` : ''}
+    <td>${j.recon.flagCount ? `<span class="flag">⚠ Review</span>` : '<span class="ok">✓ OK</span>'}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Nothing waiting.</div>'}</div>
+  <div class="card scroll"><div class="card-h"><h3>Recently closed</h3></div>${closed.length ? `<table class="tbl"><thead><tr><th>Job</th><th>Decision</th>${sc ? '<th class="num">Amount</th>' : ''}<th>Note</th><th class="hide-m">By</th></tr></thead><tbody>
+  ${closed.map(j => `<tr class="click" data-job="${esc(j.id)}"><td><b>${esc(j.id)}</b><div class="muted">${esc(j.client)}</div></td><td>${esc(j.decision)}</td>${sc ? `<td class="num">${j.recoveryAmount ? inr(j.recoveryAmount) : '—'}</td>` : ''}<td class="muted">${esc(j.closeNote)}</td><td class="hide-m muted">${esc(j.closedBy)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">None yet.</div>'}</div>`;
+}
+
+function vStock() {
+  const f = S.f, b = S.b, qq = f.q.toLowerCase(), sc = b.seeCost;
+  const locs = [...new Set(b.products.map(p => p.location))];
+  const list = b.products.filter(p => (!f.loc || p.location === f.loc) && (!qq || p.product.toLowerCase().includes(qq)));
+  $('view').innerHTML = `<h2 class="title">Vetro Power stock</h2><p class="sub">Counted = latest physical count from the Live Inventory File. Available = counted − issued + sealed returns since that count. ${b.lastSync ? 'Last sync: ' + esc(b.lastSync) + '.' : ''}</p>
+  <div class="toolbar"><select class="input" id="fLoc">${opt('', 'All locations')}${locs.map(l => opt(l, l, f.loc === l)).join('')}</select>
+  <input class="input search" id="fQ" placeholder="Search product…" value="${esc(f.q)}">${P().sync ? '<button class="btn btn-primary" id="syncBtn">↻ Sync stock now</button>' : ''}</div>
+  <div class="card scroll"><table class="tbl"><thead><tr><th>Product</th><th class="hide-m">Location</th><th class="num">Counted</th><th class="num">Available</th><th class="num">On sites</th><th class="hide-m">Expiry</th><th class="num">Coverage<br><span style="text-transform:none">sq ft / unit</span></th>${sc ? '<th class="num hide-m">Unit cost</th><th class="num">Value</th>' : ''}</tr></thead><tbody>
+  ${list.map(p => `<tr><td><b>${esc(pn(p.product))}</b>${p.batch ? `<div class="muted">${esc(p.batch)}</div>` : ''}</td><td class="hide-m">${esc(p.location)}</td><td class="num">${q(p.counted)}</td>
+   <td class="num ${p.available < 0 ? 'flag' : ''}"><b>${q(p.available)}</b></td><td class="num">${p.onSite ? q(p.onSite) : '—'}</td><td class="hide-m muted">${esc(p.expiry || '—')}</td>
+   <td class="num">${P().coverage ? `<button class="btn btn-ghost btn-sm" data-cov="${esc(p.key)}">${p.coverage ? q(p.coverage) : 'set'}</button>` : (p.coverage ? q(p.coverage) : '—')}</td>
+   ${sc ? `<td class="num hide-m">${p.cost ? inr(p.cost) : '<span class="flag">no cost</span>'}</td><td class="num">${inr(p.value)}</td>` : ''}</tr>`).join('')}
+  </tbody></table></div>`;
+  $('fLoc').onchange = e => { f.loc = e.target.value; vStock(); };
+  $('fQ').oninput = e => { f.q = e.target.value; const pos = e.target.selectionStart; vStock(); $('fQ').focus(); $('fQ').setSelectionRange(pos, pos); };
+  if ($('syncBtn')) $('syncBtn').onclick = doSync;
+}
+
+function vCheck() {
+  const c = S.b.checks || [], sc = S.b.seeCost;
+  $('view').innerHTML = `<h2 class="title">Stock check</h2><p class="sub">At every sync the new physical count is compared with what the movement log says should be on the shelf. A <b class="flag">shortfall</b> means stock left without an issue entry. A higher count usually means a purchase came in or the count wasn't updated.</p>
+  ${P().sync ? '<div class="toolbar"><button class="btn btn-primary" id="syncBtn">↻ Sync stock now</button></div>' : ''}
+  <div class="card scroll">${c.length ? `<table class="tbl"><thead><tr><th>Synced</th><th>Product</th><th class="num">Last count</th><th class="num">Issued − returned</th><th class="num">Expected</th><th class="num">New count</th><th class="num">Gap</th>${sc ? '<th class="num">Value</th>' : ''}<th>Meaning</th></tr></thead><tbody>
+  ${c.map(x => `<tr><td class="muted">${esc(x.at)}</td><td><b>${esc(pn(x.product))}</b><div class="muted">${esc(x.location)}</div></td><td class="num">${q(x.prev)}</td><td class="num">${q(x.out)}</td><td class="num">${q(x.expected)}</td><td class="num">${q(x.now)}</td>
+   <td class="num ${x.gap > 0 ? 'flag' : ''}">${x.gap > 0 ? '−' + q(x.gap) : '+' + q(-x.gap)}</td>${sc ? `<td class="num ${x.gap > 0 ? 'flag' : ''}">${inr(x.value)}</td>` : ''}<td class="muted">${esc(x.flag)}</td></tr>`).join('')}
+  </tbody></table>` : '<div class="empty">No gaps recorded. Gaps are checked from the second sync onward.</div>'}</div>`;
+  if ($('syncBtn')) $('syncBtn').onclick = doSync;
+}
+
+function vAppl() {
+  const list = S.b.applicators;
+  $('view').innerHTML = `<h2 class="title">Applicators</h2><p class="sub">Contractors and in-house crews who take material to sites. An applicator is blocked automatically if returns are more than ${S.b.graceDays} days late. Accounts can also block one manually.</p>
+  ${P().applicatorEdit ? '<div class="toolbar"><button class="btn btn-gold" id="newAp">+ Add applicator</button></div>' : ''}
+  <div class="card scroll">${list.length ? `<table class="tbl"><thead><tr><th>Name</th><th>Type</th><th class="hide-m">Phone</th><th class="num">Open jobs</th><th>Can receive material?</th><th></th></tr></thead><tbody>
+  ${list.map(a => `<tr><td><b>${esc(a.name)}</b><div class="muted">${esc(a.id)}</div></td><td>${esc(a.type)}</td><td class="hide-m">${esc(a.phone)}</td><td class="num">${a.openJobs}</td>
+   <td>${a.gate.blocked ? `<span class="flag">✕ No</span><div class="muted">${esc(a.gate.reason)}</div>` : '<span class="ok">✓ Yes</span>'}</td>
+   <td class="num">${P().applicatorEdit || P().applicatorStatus ? `<button class="btn btn-line btn-sm" data-ap="${esc(a.id)}">Edit</button>` : ''}</td></tr>`).join('')}
+  </tbody></table>` : '<div class="empty">No applicators yet.</div>'}</div>`;
+  if ($('newAp')) $('newAp').onclick = () => applForm();
+}
+
+$('view').addEventListener('click', e => {
+  const t = e.target.closest('[data-issue],[data-ret],[data-cov],[data-ap],[data-job]');
+  if (!t) return;
+  if (t.dataset.issue) return issueForm(t.dataset.issue);
+  if (t.dataset.ret) { e.stopPropagation(); return returnForm(t.dataset.ret); }
+  if (t.dataset.cov) return coverageForm(t.dataset.cov);
+  if (t.dataset.ap) return applForm(S.b.applicators.find(a => a.id === t.dataset.ap));
+  if (t.dataset.job) return openJob(t.dataset.job);
+});
+
+async function doSync() {
+  const btn = $('syncBtn'); btn.disabled = true; btn.textContent = 'Syncing…';
+  try {
+    const r = await api('syncNow');
+    await load();
+    toast(r.firstSync ? `Synced ${r.products} product lines (first sync)` : `Synced ${r.products} lines · ${r.shortfalls} shortfall(s)`, r.shortfalls > 0);
+  } catch (e) { toast(errMsg(e), true); btn.disabled = false; }
+}
+
+/* ============ job drawer ============ */
+function openJob(id) {
+  const j = job(id); if (!j) return;
+  S.openJob = id;
+  const b = S.b, p = P(), sc = b.seeCost, rec = j.recon;
+  const order = ['Open', 'Material Out', 'Completed', 'Reconciled', 'Closed'];
+  const at = order.indexOf(j.status);
+  const acts = [];
+  if (p.request && ['Open', 'Material Out'].includes(j.status)) acts.push(['request', 'Request material', 'btn-gold']);
+  if (p.issue && pendingReqs().some(r => r.jobId === id)) acts.push(['issue', 'Issue material', 'btn-primary']);
+  if (p.returns && ['Material Out', 'Completed'].includes(j.status) && rec.totals.outstandingContainers > 0) acts.push(['return', 'Log return', 'btn-primary']);
+  if (p.complete && ['Open', 'Material Out'].includes(j.status)) acts.push(['complete', 'Mark job completed', 'btn-line']);
+  if (p.returns && j.status === 'Completed') acts.push(['retdone', 'Returns complete → send to Accounts', 'btn-gold']);
+  if (p.close && j.status === 'Reconciled') acts.push(['close', 'Close job', 'btn-gold']);
+  if (p.editJob && (['Open', 'Material Out'].includes(j.status) || (b.user.role === 'Admin' && j.status === 'Completed'))) acts.push(['edit', 'Edit', 'btn-line']);
+  if (j.status === 'Open' && !movsOf(id).some(m => m.type === 'ISSUE') && (b.user.role === 'Admin' || b.user.role === 'Sales')) acts.push(['cancel', 'Cancel job', 'btn-danger']);
+  if (p.reopen && ['Reconciled', 'Closed'].includes(j.status)) acts.push(['reopen', 'Reopen', 'btn-danger']);
+  const R = reqsOf(id), M = movsOf(id);
+  const typeLbl = { ISSUE: 'Issued', RETURN_SEALED: 'Sealed back', RETURN_PARTIAL: 'Part-used back', EMPTIES: 'Empties back' };
+  $('drawer').innerHTML = `<div class="d-head"><div style="flex:1;min-width:0"><div class="hint">${esc(j.id)} · ${esc(j.salesOwner)}</div><h3>${esc(j.client)}</h3>
+    <div class="steps">${j.status === 'Cancelled' ? pillSt('Cancelled') : order.map((s, i) => `<span class="step ${i < at ? 'done' : i === at ? 'now' : ''}"><i>${i < at ? '✓' : i + 1}</i>${s}</span>`).join('')}</div></div>
+    <button class="btn btn-ghost" id="dClose">✕</button></div>
+  <div class="d-body">
+    ${j.gate && j.gate.blocked ? `<div class="warn"><b>Material cannot be issued:</b> ${esc(j.gate.reason)}</div>` : ''}
+    ${j.status === 'Completed' ? `<div class="${daysSince(j.completed) > b.graceDays ? 'warn' : 'note'}">Completed ${daysSince(j.completed)} day(s) ago. ${q(rec.totals.outstandingContainers)} container(s) still to come back (sealed, part-used or empty). After ${b.graceDays} days this applicator is blocked from new material.</div>` : ''}
+    ${acts.length ? `<div class="actions" style="margin-bottom:14px">${acts.map(a => `<button class="btn ${a[2]}" data-act="${a[0]}">${a[1]}</button>`).join('')}</div>` : ''}
+    <div class="card"><div class="card-b"><div class="facts">
+      <div><b>Applicator</b>${esc(j.applicator)}</div><div><b>Site</b>${esc([j.site, j.city].filter(Boolean).join(', ') || '—')}</div>
+      <div><b>Area (quoted)</b>${q(j.area)} sq ft</div><div><b>Area done</b>${j.areaDone ? q(j.areaDone) + ' sq ft' : '—'}</div>
+      <div><b>PI / Quote</b>${esc(j.pi || '—')}</div><div><b>Order value</b>${j.orderValue ? inr(j.orderValue) : '—'}</div>
+      <div><b>Target date</b>${dmy(j.target)}</div><div><b>Completed</b>${dmy(j.completed)}</div>
+      ${j.decision ? `<div style="grid-column:1/-1"><b>Closed</b>${esc(j.decision)}${sc && j.recoveryAmount ? ' · ' + inr(j.recoveryAmount) : ''} — ${esc(j.closeNote)} (${esc(j.closedBy)})</div>` : (j.closeNote ? `<div style="grid-column:1/-1"><b>Note</b>${esc(j.closeNote)}</div>` : '')}
+    </div></div></div>
+    <div class="card"><div class="card-h"><h3>Material reconciliation</h3><div class="spacer"></div>${rec.lines.length && ['Reconciled', 'Closed'].includes(j.status) ? (rec.flagCount ? '<span class="flag">⚠ ' + rec.flagCount + ' flagged</span>' : '<span class="ok">✓ No variance</span>') : ''}</div>
+      ${rec.lines.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Product</th><th class="num">Issued</th><th class="num">Sealed back</th><th class="num">Part-used back</th><th class="num">Empties</th><th class="num">${['Reconciled', 'Closed'].includes(j.status) ? 'Unaccounted' : 'Still out'}</th><th class="num">Used</th><th class="num">Expected</th>${sc ? '<th class="num">Charge</th>' : ''}</tr></thead><tbody>
+      ${rec.lines.map(L => `<tr><td><b>${esc(pn(L.product))}</b><div class="muted">${esc(L.location)}${L.consumable ? ' · consumable' : ''}</div></td><td class="num">${q(L.issued)}</td><td class="num">${q(L.sealed)}</td>
+        <td class="num">${L.partialCont ? q(L.partialCont) + ' <span class="muted">(' + q(L.partialQty) + ' left)</span>' : '0'}</td><td class="num">${q(L.empties)}</td>
+        <td class="num ${L.missing ? 'flag' : ''}">${q(['Reconciled', 'Closed'].includes(j.status) ? L.missing : L.outstanding)}</td><td class="num">${q(L.used)}</td>
+        <td class="num">${L.expected == null ? '<span class="muted" title="Set coverage on the Stock tab">—</span>' : q(L.expected) + (L.excess ? ` <span class="flag">(+${q(L.excess)})</span>` : '')}</td>
+        ${sc ? `<td class="num ${L.flag ? 'flag' : ''}">${L.missingValue + L.excessValue ? inr(L.missingValue + L.excessValue) : '—'}</td>` : ''}</tr>`).join('')}
+      </tbody></table></div>
+      <div class="card-b hint" style="border-top:1px solid var(--line)">Each container issued must come back sealed, part-used or empty. A container that doesn't come back counts as unaccounted. Expected = area done ÷ coverage, with ${b.tolerance}% tolerance.${sc ? ` Issued ${inr(rec.totals.issuedValue)} · used ${inr(rec.totals.usedValue)} · suggested recovery <b>${inr(rec.totals.suggestedRecovery)}</b>.` : ''}</div>`
+      : '<div class="empty">No material issued yet.</div>'}</div>
+    <div class="card"><div class="card-h"><h3>Material requests</h3></div>${R.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>MR</th><th>Product</th><th class="num">Requested</th><th class="num">Issued</th><th>Status</th><th class="hide-m">By</th><th></th></tr></thead><tbody>
+      ${R.map(r => `<tr><td class="muted">${esc(r.id)}</td><td><b>${esc(pn(r.product))}</b>${r.note ? `<div class="muted">${esc(r.note)}</div>` : ''}</td><td class="num">${q(r.requested)}</td><td class="num">${q(r.issued)}</td><td>${pillSt(r.status)}</td><td class="hide-m muted">${esc(r.by)} · ${esc(r.at)}</td>
+       <td class="num">${r.status === 'Pending' && (p.request) ? `<button class="btn btn-ghost btn-sm" data-cancelreq="${esc(r.id)}">Cancel</button>` : ''}${['Pending', 'Partly Issued'].includes(r.status) && p.issue ? `<button class="btn btn-ghost btn-sm" data-rejreq="${esc(r.id)}">Reject</button>` : ''}</td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">No requests yet.</div>'}</div>
+    <div class="card"><div class="card-h"><h3>Movement log</h3></div>${M.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Date</th><th>Type</th><th>Product</th><th class="num">Qty</th><th class="hide-m">Handed to / by</th><th class="hide-m">Ref</th><th class="hide-m">Entered</th></tr></thead><tbody>
+      ${M.map(m => `<tr><td class="muted">${dmy(m.date)}</td><td>${typeLbl[m.type] || m.type}</td><td>${esc(pn(m.product))}${m.remarks ? `<div class="muted">${esc(m.remarks)}</div>` : ''}</td>
+        <td class="num">${m.type === 'EMPTIES' ? q(m.containers) + ' empty' : m.type === 'RETURN_PARTIAL' ? q(m.containers) + ' cont. (' + q(m.qty) + ')' : q(m.qty)}</td>
+        <td class="hide-m">${esc(m.handed)}</td><td class="hide-m muted">${esc(m.ref)}</td><td class="hide-m muted">${esc(m.by)} · ${esc(m.at)}</td></tr>`).join('')}
+      </tbody></table></div>` : '<div class="empty">No movements yet.</div>'}</div>
+  </div>`;
+  $('scrim').hidden = false; $('drawer').hidden = false;
+  $('dClose').onclick = closeDrawer;
+}
+function closeDrawer() { $('scrim').hidden = true; $('drawer').hidden = true; S.openJob = null; }
+$('scrim').onclick = closeDrawer;
+$('drawer').addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-cancelreq],[data-rejreq]'); if (!t) return;
+  const id = S.openJob, j = job(id);
+  if (t.dataset.cancelreq) return confirmAct('Cancel request ' + t.dataset.cancelreq + '?', () => api('cancelRequest', t.dataset.cancelreq), 'Request cancelled');
+  if (t.dataset.rejreq) return reasonForm('Reject request ' + t.dataset.rejreq, 'Reason (Sales will see this)', r => api('rejectRequest', t.dataset.rejreq, r), 'Request rejected');
+  ({
+    request: () => requestForm(id), issue: () => issueForm(id), return: () => returnForm(id), complete: () => completeForm(id),
+    retdone: () => confirmAct(`Confirm all returns for ${id} are logged? The job goes to Accounts.${j.recon.totals.outstandingContainers ? `\n\n${q(j.recon.totals.outstandingContainers)} container(s) are still unaccounted and will be charged to the job.` : ''}`, () => api('markReturnsDone', id), 'Sent to Accounts'),
+    close: () => closeForm(id), edit: () => jobForm(j),
+    cancel: () => reasonForm('Cancel ' + id, 'Reason', r => api('cancelJob', id, r), 'Job cancelled'),
+    reopen: () => reasonForm('Reopen ' + id, 'Reason (logged)', r => api('reopenJob', id, r), 'Job reopened'),
+  })[t.dataset.act]();
+});
+
+/* ============ modal forms ============ */
+function modal(title, body, onSave, saveLabel, small) {
+  $('modal').className = 'modal' + (small ? ' sm' : '');
+  $('modal').innerHTML = `<div class="m-head"><h3>${esc(title)}</h3><button class="btn btn-ghost" id="mX">✕</button></div><div class="m-body">${body}<div class="err" id="mErr"></div></div>
+    <div class="m-foot"><div class="spacer"></div><button class="btn btn-ghost" id="mCancel">Cancel</button>${onSave ? `<button class="btn btn-primary" id="mSave">${esc(saveLabel || 'Save')}</button>` : ''}</div>`;
+  $('modalWrap').hidden = false;
+  const close = () => { $('modalWrap').hidden = true; };
+  $('mX').onclick = $('mCancel').onclick = close;
+  if (onSave) $('mSave').onclick = async () => {
+    $('mErr').textContent = ''; $('mSave').disabled = true;
+    try { const msg = await onSave(); close(); await load(true); if (msg) toast(msg); }
+    catch (e) { const m = errMsg(e); if (m === 'SESSION_EXPIRED') { close(); saveToken(''); show('login'); } else $('mErr').textContent = m; }
+    if ($('mSave')) $('mSave').disabled = false;
+  };
+  const first = $('modal').querySelector('input:not([type=checkbox]):not([disabled]),select,textarea'); if (first) setTimeout(() => first.focus(), 40);
+}
+const val = id => ($(id) || {}).value;
+function confirmAct(text, fn, done) { modal('Please confirm', `<p style="white-space:pre-line;margin:0">${esc(text)}</p>`, async () => { await fn(); return done; }, 'Confirm', true); }
+function reasonForm(title, label, fn, done) { modal(title, `<div class="field"><label>${esc(label)}</label><textarea class="input" id="fR"></textarea></div>`, async () => { await fn(val('fR')); return done; }, 'Confirm', true); }
+
+function jobForm(j) {
+  const b = S.b, ap = b.applicators;
+  const isAdmin = b.user.role === 'Admin';
+  modal(j ? 'Edit ' + j.id : 'New job', `
+    <div class="grid2"><div class="field"><label>Client *</label><input class="input" id="fClient" value="${esc(j ? j.client : '')}"></div>
+    <div class="field"><label>PI / Quote no.</label><input class="input" id="fPi" value="${esc(j ? j.pi : '')}"></div></div>
+    <div class="grid2"><div class="field"><label>Site address</label><input class="input" id="fSite" value="${esc(j ? j.site : '')}"></div>
+    <div class="field"><label>City</label><input class="input" id="fCity" value="${esc(j ? j.city : '')}"></div></div>
+    <div class="grid2"><div class="field"><label>Applicator *</label><select class="input" id="fAp" ${j && j.status !== 'Open' ? 'disabled' : ''}>${opt('', 'Choose…')}${ap.map(a => opt(a.id, a.name + ' · ' + a.type + (a.gate.blocked ? ' (blocked)' : ''), j && j.applicatorId === a.id)).join('')}</select>
+      ${ap.length ? '' : '<span class="hint">Add applicators on the Applicators tab first.</span>'}</div>
+    <div class="field"><label>Area (sq ft) *</label><input class="input" type="number" min="1" id="fArea" value="${j ? j.area : ''}"></div></div>
+    <div class="grid3"><div class="field"><label>Order value (₹)</label><input class="input" type="number" min="0" id="fVal" value="${j && j.orderValue ? j.orderValue : ''}"></div>
+    <div class="field"><label>Start date</label><input class="input" type="date" id="fStart" value="${j ? j.start : ''}"></div>
+    <div class="field"><label>Target date</label><input class="input" type="date" id="fTarget" value="${j ? j.target : ''}"></div></div>
+    ${isAdmin ? `<div class="field"><label>Sales owner</label><select class="input" id="fSales">${b.salesPeople.map(s => opt(s.email, s.name, j ? j.salesEmail === s.email : s.email === b.user.email)).join('')}</select></div>` : ''}`,
+    async () => { const r = await api('saveJob', { id: j ? j.id : '', client: val('fClient'), pi: val('fPi'), site: val('fSite'), city: val('fCity'), applicatorId: val('fAp'), area: val('fArea'), orderValue: val('fVal'), start: val('fStart'), target: val('fTarget'), salesEmail: val('fSales') });
+      S.openJob = r.id; return j ? 'Saved' : r.id + ' created'; }, j ? 'Save' : 'Create job');
+}
+
+function requestForm(id) {
+  const j = job(id), b = S.b;
+  const prodOpts = locs => b.products.filter(p => p.counted > 0 || p.available > 0).map(p => opt(p.key, `${pn(p.product)} · ${p.location} · ${q(p.available)} avail.${p.coverage ? ' · ' + q(p.coverage) + ' sqft/unit' : ''}`)).join('');
+  const line = () => `<div class="grid3 rl" style="grid-template-columns:1fr 90px 1fr;align-items:end"><div class="field"><label>Product</label><select class="input rk">${opt('', 'Choose…')}${prodOpts()}</select></div>
+    <div class="field"><label>Qty</label><input class="input rq" type="number" min="1" step="1"></div><div class="field"><label>Note / reason</label><input class="input rn" placeholder="Needed if above coverage"></div></div>`;
+  modal('Request material — ' + id, `<div class="info">For <b>${esc(j.client)}</b> · ${q(j.area)} sq ft · applicator ${esc(j.applicator)}. Requests above what the coverage allows need a reason.</div>
+    <div id="lines">${line()}</div><button class="btn btn-line btn-sm" id="addLine" type="button">+ Add product</button><div class="hint" id="covHint" style="margin-top:10px"></div>`,
+    async () => {
+      const lines = [...document.querySelectorAll('.rl')].map(r => ({ key: r.querySelector('.rk').value, qty: r.querySelector('.rq').value, note: r.querySelector('.rn').value })).filter(l => l.key && Number(l.qty) > 0);
+      const r = await api('requestMaterial', id, lines);
+      return r.ids.length + ' line(s) sent to stores' + (r.warnings.length ? ' · ' + r.warnings.join('; ') : '');
+    }, 'Send request');
+  $('addLine').onclick = () => $('lines').insertAdjacentHTML('beforeend', line());
+  $('lines').onchange = () => {
+    const hints = [...document.querySelectorAll('.rl')].map(r => prod(r.querySelector('.rk').value)).filter(p => p && p.coverage)
+      .map(p => `${pn(p.product)}: about ${Math.ceil(j.area / p.coverage)} for ${q(j.area)} sq ft`);
+    $('covHint').textContent = hints.length ? 'Coverage guide — ' + hints.join(' · ') : '';
+  };
+}
+
+function issueForm(id) {
+  const j = job(id), b = S.b, R = pendingReqs().filter(r => r.jobId === id), admin = b.user.role === 'Admin';
+  if (!R.length) return toast('No pending request lines for ' + id, true);
+  modal('Issue material — ' + id, `
+    ${j.gate.blocked ? `<div class="warn"><b>Blocked:</b> ${esc(j.gate.reason)}${admin ? '<br><label style="display:flex;gap:6px;align-items:center;margin-top:8px;color:var(--ink)"><input type="checkbox" id="fOv"> Admin override (reason is logged)</label><input class="input" id="fOvR" placeholder="Override reason" style="margin-top:6px">' : '<br>Ask Accounts/Admin, or collect the pending returns first.'}</div>` : ''}
+    <div class="info">${esc(j.client)} · applicator <b>${esc(j.applicator)}</b></div>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Product</th><th class="num">Left on request</th><th class="num">Available</th><th class="num">Issue now</th></tr></thead><tbody>
+    ${R.map(r => { const p = prod(r.key) || {}; const rem = r.requested - r.issued; return `<tr><td><b>${esc(pn(r.product))}</b><div class="muted">${esc(r.id)} · ${esc(r.location)}</div></td><td class="num">${q(rem)}</td><td class="num ${p.available < rem ? 'flag' : ''}">${q(p.available)}</td>
+     <td class="num"><input class="input qty iq" data-mr="${esc(r.id)}" type="number" min="0" step="1" max="${Math.min(rem, Math.max(0, p.available))}" value="${Math.max(0, Math.min(rem, Math.floor(p.available)))}"></td></tr>`; }).join('')}
+    </tbody></table></div>
+    <div class="grid3" style="margin-top:12px"><div class="field"><label>Collected by *</label><input class="input" id="fHand" placeholder="Name of person taking it"></div>
+    <div class="field"><label>Challan / DC no.</label><input class="input" id="fCh"></div><div class="field"><label>Date</label><input class="input" type="date" id="fDate" value="${b.today}"></div></div>
+    <div class="field"><label>Remarks</label><input class="input" id="fRem"></div>`,
+    async () => {
+      const lines = [...document.querySelectorAll('.iq')].map(i => ({ mrId: i.dataset.mr, qty: i.value }));
+      await api('issueMaterial', { jobId: id, handedTo: val('fHand'), challan: val('fCh'), date: val('fDate'), remarks: val('fRem'), lines, override: $('fOv') ? $('fOv').checked : false, overrideReason: val('fOvR') });
+      return 'Material issued — ' + id;
+    }, 'Issue');
+}
+
+function returnForm(id) {
+  const j = job(id), b = S.b, lines = j.recon.lines.filter(L => L.outstanding > 0);
+  if (!lines.length) return toast('Nothing is still out on ' + id);
+  modal('Log return — ' + id, `<div class="info">Count every container from <b>${esc(j.applicator)}</b>. Each one comes back <b>sealed</b>, <b>part-used</b> (estimate what's left, e.g. 0.5 = half) or <b>empty</b>. Anything not returned is charged to the job.</div>
+    <div class="scroll"><table class="tbl"><thead><tr><th>Product</th><th class="num">Still out</th><th class="num">Sealed</th><th class="num">Part-used<br>containers</th><th class="num">Material<br>left in them</th><th class="num">Empties</th><th class="num">After this</th></tr></thead><tbody>
+    ${lines.map(L => `<tr class="rr" data-key="${esc(L.key)}" data-out="${L.outstanding}"><td><b>${esc(pn(L.product))}</b><div class="muted">${esc(L.location)}</div></td><td class="num"><b>${q(L.outstanding)}</b></td>
+      <td class="num"><input class="input qty rs" type="number" min="0" step="1" value="0"></td><td class="num"><input class="input qty rpc" type="number" min="0" step="1" value="0"></td>
+      <td class="num"><input class="input qty rpq" type="number" min="0" step="0.05" value="0"></td><td class="num"><input class="input qty re" type="number" min="0" step="1" value="0"></td><td class="num ra">${q(L.outstanding)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="grid3" style="margin-top:12px"><div class="field"><label>Returned by *</label><input class="input" id="fBy"></div><div class="field"><label>Return ref</label><input class="input" id="fRef"></div><div class="field"><label>Date</label><input class="input" type="date" id="fDate" value="${b.today}"></div></div>
+    <div class="field"><label>Remarks</label><input class="input" id="fRem" placeholder="e.g. 1 container leaked on site — photo on WhatsApp"></div>`,
+    async () => {
+      const ls = [...document.querySelectorAll('.rr')].map(r => ({ key: r.dataset.key, sealed: r.querySelector('.rs').value, partialContainers: r.querySelector('.rpc').value, partialQty: r.querySelector('.rpq').value, empties: r.querySelector('.re').value }));
+      await api('logReturn', { jobId: id, handedBy: val('fBy'), ref: val('fRef'), date: val('fDate'), remarks: val('fRem'), lines: ls });
+      return 'Return logged — ' + id;
+    }, 'Save return');
+  $('modal').oninput = () => document.querySelectorAll('.rr').forEach(r => {
+    const left = Number(r.dataset.out) - ['.rs', '.rpc', '.re'].reduce((a, c) => a + (Number(r.querySelector(c).value) || 0), 0);
+    const c = r.querySelector('.ra'); c.textContent = q(left); c.className = 'num ra ' + (left < 0 ? 'flag' : left === 0 ? 'ok' : '');
+  });
+}
+
+function completeForm(id) {
+  const j = job(id);
+  modal('Mark completed — ' + id, `<div class="note">Once completed, no more material can be issued. Stores will then collect leftovers and empties from ${esc(j.applicator)} within ${S.b.graceDays} days.</div>
+    <div class="grid2"><div class="field"><label>Area actually done (sq ft) *</label><input class="input" type="number" min="1" id="fDone" value="${j.area}"></div>
+    <div class="field"><label>Completion date</label><input class="input" type="date" id="fDate" value="${S.b.today}"></div></div>`,
+    async () => { await api('completeJob', id, val('fDone'), val('fDate')); return id + ' completed'; }, 'Mark completed', true);
+}
+
+function closeForm(id) {
+  const j = job(id), t = j.recon.totals, sc = S.b.seeCost;
+  modal('Close ' + id, `${j.recon.flagCount ? `<div class="warn"><b>${j.recon.flagCount} flagged line(s).</b>${sc ? ` Unaccounted ${inr(t.missingValue)} · over-use ${inr(t.excessValue)} · suggested recovery <b>${inr(t.suggestedRecovery)}</b>` : ''}</div>` : '<div class="info">No variance. Usage is within tolerance and all containers are accounted for.</div>'}
+    <div class="field"><label>Decision</label><select class="input" id="fDec">${S.b.lists.decisions.map((d, i) => opt(d, d, j.recon.flagCount ? i === 1 : i === 0)).join('')}</select></div>
+    <div class="field"><label>Amount (₹)</label><input class="input" type="number" min="0" id="fAmt" value="${sc && t.suggestedRecovery ? Math.round(t.suggestedRecovery) : ''}"><span class="hint">For recovery or billing: book it in Tally against the applicator or client.</span></div>
+    <div class="field"><label>Note</label><textarea class="input" id="fNote" placeholder="Required if closing a flagged job as OK"></textarea></div>`,
+    async () => { await api('closeJob', id, val('fDec'), val('fAmt'), val('fNote')); return id + ' closed'; }, 'Close job', true);
+}
+
+function coverageForm(key) {
+  const p = prod(key);
+  modal('Coverage — ' + pn(p.product), `<div class="field"><label>Sq ft covered by one unit (${esc(p.pack || 'pack')})</label><input class="input" type="number" min="0" step="any" id="fCov" value="${p.coverage || ''}"><span class="hint">Used to calculate expected consumption per job. Leave blank if unknown.</span></div>`,
+    async () => { await api('setCoverage', key, val('fCov')); return 'Coverage saved'; }, 'Save', true);
+}
+
+function applForm(a) {
+  const p = P();
+  modal(a ? 'Edit ' + a.name : 'Add applicator', `<div class="grid2"><div class="field"><label>Name *</label><input class="input" id="fN" value="${esc(a ? a.name : '')}" ${p.applicatorEdit ? '' : 'disabled'}></div>
+    <div class="field"><label>Type</label><select class="input" id="fT" ${p.applicatorEdit ? '' : 'disabled'}>${S.b.lists.applTypes.map(t => opt(t, t, a ? a.type === t : t === 'Contractor')).join('')}</select></div></div>
+    <div class="field"><label>Phone</label><input class="input" id="fP" value="${esc(a ? a.phone : '')}" ${p.applicatorEdit ? '' : 'disabled'}></div>
+    ${a && p.applicatorStatus ? `<div class="field"><label>Status</label><select class="input" id="fS">${opt('Active', 'Active', a.status === 'Active')}${opt('Blocked', 'Blocked — no material until unblocked', a.status === 'Blocked')}</select></div>` : ''}
+    <div class="field"><label>Notes</label><input class="input" id="fNo" value="${esc(a ? a.notes : '')}"></div>`,
+    async () => { await api('saveApplicator', { id: a ? a.id : '', name: val('fN'), type: val('fT'), phone: val('fP'), status: val('fS'), notes: val('fNo') }); return 'Saved'; }, 'Save', true);
+}
+
+start();
+/* ============ SALES CYCLE: leads · calls · quotes · marketing · team ============ */
+const C = { lead: { view: 'due', page: 1 }, quote: { page: 1 }, sub: { leads: 'list', quotes: 'list', mkt: 'spend', team: 'users' }, rates: null, bz: { name: '', page: 1, q: '' }, calls: {} };
+const can = k => !!(S.c && S.c.can && S.c.can[k]);
+const STAGES = ['New', 'Contacted', 'Quoted', 'Won', 'Dealer', 'Lost'];
+const stPill = s => `<span class="pill sg-${esc(s || 'New')}">${esc(s || 'New')}</span>`;
+const tel = p => { const d = String(p || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? `<a class="lk" href="tel:${d}" onclick="event.stopPropagation()">${esc(p)}</a> <a class="lk wa" target="_blank" rel="noopener" href="https://wa.me/91${d}" onclick="event.stopPropagation()">WA</a>` : esc(p || ''); };
+const chips = (list, cur, attr) => `<div class="chips">${list.map(([k, l, n]) => `<button class="chip ${cur === k ? 'on' : ''}" data-${attr}="${k}">${l}${n ? ` <span class="badge">${n}</span>` : ''}</button>`).join('')}</div>`;
+const pager2 = (r, attr) => r.pages > 1 ? `<div class="pager"><button class="btn btn-line btn-sm" data-${attr}="${r.page - 1}" ${r.page <= 1 ? 'disabled' : ''}>‹ Prev</button><span>Page ${r.page} of ${r.pages}</span><button class="btn btn-line btn-sm" data-${attr}="${r.page + 1}" ${r.page >= r.pages ? 'disabled' : ''}>Next ›</button></div>` : '';
+const loadingCard = () => '<div class="card"><div class="empty"><div class="spinner" style="margin:0 auto"></div></div></div>';
+function crmErr(e) { const m = errMsg(e); if (m === 'SESSION_EXPIRED') { saveToken(''); show('login'); return; } toast(m, true); }
+const drawerOpen = html => { $('drawer').innerHTML = html; $('drawer').hidden = false; $('scrim').hidden = false; $('drawer').scrollTop = 0; };
+const drawerClose = () => { $('drawer').hidden = true; $('scrim').hidden = true; };
+
+/* ---------- LEADS ---------- */
+function vLeads() {
+  const c = S.c, L = C.lead;
+  const subs = [['list', 'Leads', c.followUpsDue], ['calls', 'Calls dashboard']];
+  if (can('bronzon') && c.bronzonTabs.length) subs.push(['bz', "Bronzon's sheet"]);
+  $('view').innerHTML = `<div class="toolbar" style="justify-content:space-between"><div><h2 class="title">Leads</h2><p class="sub" style="margin:0">Every enquiry from ads, website, calls and referrals — work them here, quote, and win.</p></div>
+    ${can('editLead') ? '<button class="btn btn-primary" id="addLead">+ Add lead</button>' : ''}</div>
+    ${chips(subs, C.sub.leads, 'lsub')}<div id="lBody">${loadingCard()}</div>`;
+  if ($('addLead')) $('addLead').onclick = () => leadForm();
+  $('view').querySelectorAll('[data-lsub]').forEach(b => b.onclick = () => { C.sub.leads = b.dataset.lsub; vLeads(); });
+  if (C.sub.leads === 'calls') return vCalls();
+  if (C.sub.leads === 'bz') return vBronzon();
+  const views = [['due', 'Follow-ups due'], ['mine', 'My leads'], ['new', 'New / untouched'], ['unassigned', 'Unassigned'], ['all', 'All leads']];
+  $('lBody').innerHTML = `${chips(views, L.view, 'lview')}
+    <div class="toolbar"><input class="input search" id="lq" placeholder="Search name, phone, city, lead ID, quote no, job…" value="${esc(L.q || '')}">
+    <select class="input" id="lsrc">${opt('', 'All sources')}${c.sources.map(s => opt(s, s, L.src === s)).join('')}</select>
+    <select class="input" id="lpoc">${opt('', 'All people')}${c.people.map(s => opt(s, s, L.poc === s)).join('')}</select>
+    <select class="input" id="lst">${opt('', 'All stages')}${STAGES.map(s => opt(s, s, L.stage === s)).join('')}</select>
+    <input class="input" type="date" id="lfrom" value="${esc(L.from || '')}" title="Lead date from"><input class="input" type="date" id="lto" value="${esc(L.to || '')}" title="to"></div>
+    <div id="lList">${loadingCard()}</div>`;
+  $('lBody').querySelectorAll('[data-lview]').forEach(b => b.onclick = () => { L.view = b.dataset.lview; L.page = 1; vLeads(); });
+  let t; const upd = () => { Object.assign(L, { q: val('lq'), src: val('lsrc'), poc: val('lpoc'), stage: val('lst'), from: val('lfrom'), to: val('lto'), page: 1 }); loadLeads(); };
+  $('lq').oninput = () => { clearTimeout(t); t = setTimeout(upd, 350); };
+  ['lsrc', 'lpoc', 'lst', 'lfrom', 'lto'].forEach(id => $(id).onchange = upd);
+  loadLeads();
+}
+async function loadLeads() {
+  const box = $('lList'); if (!box) return;
+  try {
+    const r = await api('crmLeads', C.lead);
+    if (!$('lList')) return;
+    const s = r.stats;
+    const head = kpis([{ n: s.total.toLocaleString('en-IN'), l: 'Leads in this view' }, { n: s.due, l: 'Follow-ups due', c: s.due ? 'gold' : 'green' },
+      { n: (s.Quoted || 0) + ' · ' + (s.Won || 0), l: 'Quoted · Won' }, { n: inr(s.wonValue), l: 'Won value', c: 'green' }]);
+    if (!r.rows.length) { box.innerHTML = head + '<div class="card"><div class="empty">No leads here. Try another view or clear the filters.</div></div>'; return; }
+    box.innerHTML = head + `<div class="card scroll"><table class="tbl"><thead><tr><th>Lead</th><th>Customer</th><th>Phone</th><th class="hide-m">Source</th><th>Person</th><th>Stage</th><th>Follow-up</th><th class="hide-m">Quote</th><th class="num">Value</th></tr></thead><tbody>
+      ${r.rows.map(x => `<tr class="click" data-lead="${esc(x.id)}"><td><b>${esc(x.id)}</b><div class="muted">${dmy(x.date)}</div></td>
+        <td><b>${esc(x.client)}</b><div class="muted">${esc(x.city)}${x.need ? ' · ' + esc(x.need.slice(0, 40)) : ''}</div></td><td>${tel(x.phone)}</td>
+        <td class="hide-m muted">${esc(x.src.replace(/^App · /, ''))}${x.platform && !x.src.startsWith('App') ? ' · ' + esc(x.platform) : ''}</td><td>${esc(x.poc || '—')}</td>
+        <td>${stPill(x.stage)}<div class="muted">${esc(x.status || x.call || '')}</div></td>
+        <td class="${x.due ? 'flag' : ''}">${x.followUp ? dmy(x.followUp) : '<span class="muted">—</span>'}</td>
+        <td class="hide-m">${x.quoteNo ? (x.quoteLink ? `<a class="lk" target="_blank" rel="noopener" href="${esc(x.quoteLink)}" onclick="event.stopPropagation()">${esc(x.quoteNo)}</a>` : esc(x.quoteNo)) : ''}</td>
+        <td class="num">${x.value ? inr(x.value) : x.quoteTotal ? '<span class="muted">' + inr(x.quoteTotal) + '</span>' : ''}${x.job ? `<div class="muted">${esc(x.job)}</div>` : ''}</td></tr>`).join('')}
+      </tbody></table></div>${pager2(r, 'lpg')}`;
+    box.querySelectorAll('[data-lead]').forEach(tr => tr.onclick = () => openLead(tr.dataset.lead));
+    box.querySelectorAll('[data-lpg]').forEach(b => b.onclick = () => { C.lead.page = +b.dataset.lpg; loadLeads(); window.scrollTo(0, 0); });
+  } catch (e) { crmErr(e); box.innerHTML = '<div class="card"><div class="empty">Could not load leads.</div></div>'; }
+}
+async function openLead(id) {
+  drawerOpen('<div class="d-body"><div class="spinner" style="margin:40px auto"></div></div>');
+  try {
+    const r = await api('crmLead', id), x = r.lead;
+    const f = (l, v) => v ? `<div><b>${l}</b>${v}</div>` : '';
+    drawerOpen(`<div class="d-head"><div style="flex:1"><h3>${esc(x.client)}</h3><div class="muted">${esc(x.id)} · ${esc(x.src)} · ${dmy(x.date)}</div>
+      <div style="margin-top:6px">${stPill(x.stage)} ${x.due ? '<span class="pill st-Pending">Follow-up due</span>' : ''}</div></div><button class="btn btn-ghost" id="dX">✕</button></div>
+      <div class="d-body">
+      ${can('editLead') ? `<div class="actions" style="margin-bottom:14px"><button class="btn btn-primary" id="lCall">📞 Log call / update</button><button class="btn btn-gold" id="lQuote">＋ New quote</button><button class="btn btn-line" id="lEdit">Edit details</button></div>` : ''}
+      <div class="card"><div class="card-b"><div class="facts">${f('Phone', tel(x.phone))}${f('Email', esc(x.email))}${f('City', esc(x.city))}${f('Person', esc(x.poc))}
+        ${f('Connected', esc(x.connected))}${f('Call status', esc(x.call))}${f('Lead status', esc(x.status))}${f('Next follow-up', x.followUp ? dmy(x.followUp) : '')}
+        ${f('Need', esc(x.need))}${f('Campaign / ad', esc(x.campaign))}${f('Enquiry ID', esc(x.enq))}${f('Calls logged', x.calls ? String(x.calls) : '')}
+        ${f('Quote', x.quoteNo ? (x.quoteLink ? `<a class="lk" target="_blank" rel="noopener" href="${esc(x.quoteLink)}">${esc(x.quoteNo)}</a>` : esc(x.quoteNo)) + (x.quoteTotal ? ' · ' + inr(x.quoteTotal) : '') : '')}
+        ${f('Material (quote)', esc(x.litres))}${f('Order value', x.value ? inr(x.value) : '')}${f('Job', x.job ? esc(x.job) + (x.jobStatus ? ' · ' + esc(x.jobStatus) : '') : '')}</div>
+        ${x.notes ? `<div class="note" style="margin:12px 0 0;white-space:pre-line">${esc(x.notes)}</div>` : ''}</div></div>
+      <div class="card"><div class="card-h"><h3>Quotes</h3></div>${r.quotes.length ? `<table class="tbl">${r.quotes.map(q => `<tr class="click" data-q="${esc(q.no)}"><td><b>${esc(q.label)}</b><div class="muted">${dmy(q.date)} · ${esc(q.service)}</div></td><td>${pillQ(q.status)}</td><td class="num">${inr(q.total)}</td><td>${q.pdf ? `<a class="lk" target="_blank" rel="noopener" href="${esc(q.pdf)}" onclick="event.stopPropagation()">PDF</a>` : ''}</td></tr>`).join('')}</table>` : '<div class="empty">No quotes from the app yet.</div>'}</div>
+      <div class="card"><div class="card-h"><h3>Call history</h3></div>${r.calls.length ? `<div class="act-list">${r.calls.map(c => `<div class="item" style="cursor:default"><span class="dot" style="background:${c.connected === 'Connected' ? 'var(--green)' : 'var(--amber)'}"></span><div style="flex:1"><b>${esc(c.by)}</b> · ${esc([c.connected, c.call, c.status].filter(Boolean).join(' · '))}${c.note ? `<div class="muted">${esc(c.note)}</div>` : ''}</div><div class="muted">${esc(c.at)}${c.next ? '<br>next ' + dmy(c.next) : ''}</div></div>`).join('')}</div>` : '<div class="empty">No calls logged in the app yet.</div>'}</div>
+      </div>`);
+    $('dX').onclick = drawerClose;
+    if ($('lCall')) { $('lCall').onclick = () => callForm(x); $('lEdit').onclick = () => leadForm(x); $('lQuote').onclick = () => { drawerClose(); quoteEditor(null, x); }; }
+    $('drawer').querySelectorAll('[data-q]').forEach(tr => tr.onclick = () => { drawerClose(); openQuote(tr.dataset.q); });
+  } catch (e) { drawerClose(); crmErr(e); }
+}
+function crmModal(title, body, onSave, label, small, after) {
+  modal(title, body, null, null, small);
+  if (onSave) {
+    $('modal').querySelector('.m-foot').insertAdjacentHTML('beforeend', `<button class="btn btn-primary" id="mSave2">${esc(label || 'Save')}</button>`);
+    $('mSave2').onclick = async () => {
+      $('mErr').textContent = ''; $('mSave2').disabled = true;
+      try { const r = await onSave(); $('modalWrap').hidden = true; if (after) await after(r); }
+      catch (e) { const m = errMsg(e); if (m === 'SESSION_EXPIRED') { $('modalWrap').hidden = true; saveToken(''); show('login'); } else $('mErr').textContent = m; }
+      if ($('mSave2')) $('mSave2').disabled = false;
+    };
+  }
+}
+function personSelect(id, cur) {
+  const ppl = S.c.people.slice(); if (cur && !ppl.includes(cur)) ppl.unshift(cur);
+  return `<select class="input" id="${id}">${opt('', '— unassigned —')}${ppl.map(p => opt(p, p, p === cur)).join('')}</select>`;
+}
+function callForm(x) {
+  const Ls = S.c.lists;
+  crmModal('Log call / update · ' + x.client, `
+    <div class="grid3"><div class="field"><label>Connected?</label><select class="input" id="cCon">${opt('', '—')}${Ls.connected.map(s => opt(s, s, s === x.connected)).join('')}</select></div>
+    <div class="field"><label>Call status</label><select class="input" id="cCall">${opt('', '—')}${Ls.call.map(s => opt(s, s, s === x.call)).join('')}</select></div>
+    <div class="field"><label>Lead status</label><select class="input" id="cSt">${opt('', '—')}${Ls.lead.map(s => opt(s, s, s === x.status)).join('')}</select></div></div>
+    <div class="grid2"><div class="field"><label>Next follow-up</label><input class="input" type="date" id="cNext" value="${esc(x.followUp || '')}"></div>
+    <div class="field"><label>Person handling</label>${personSelect('cPoc', x.poc || S.b.user.name)}</div></div>
+    <div class="field"><label>What happened on the call</label><textarea class="input" id="cNote" placeholder="e.g. wants 3-seater + 4 chairs done, site visit Saturday"></textarea></div>
+    <div class="hint">Choosing lead status “Closed” marks the lead Won. To create the job with its material, mark the quote Won instead.</div>`,
+    () => api('crmSaveLead', { id: x.id, connected: val('cCon'), call: val('cCall'), status: val('cSt'), followUp: val('cNext'), poc: val('cPoc'), callNote: val('cNote'), logCall: true }),
+    'Save call', false, () => { toast('Call logged'); refreshCrm(); openLead(x.id); });
+}
+function leadForm(x) {
+  const Ls = S.c.lists, isNew = !x;
+  crmModal(isNew ? 'Add lead' : 'Edit ' + x.id, `
+    <div class="grid2"><div class="field"><label>Customer name *</label><input class="input" id="nC" value="${esc(x ? x.client : '')}"></div>
+    <div class="field"><label>Phone *</label><input class="input" id="nP" value="${esc(x ? x.phone : '')}" inputmode="tel"></div></div>
+    <div class="grid3"><div class="field"><label>Email</label><input class="input" id="nE" value="${esc(x ? x.email : '')}"></div>
+    <div class="field"><label>City / area</label><input class="input" id="nCity" value="${esc(x ? x.city : '')}"></div>
+    ${isNew ? `<div class="field"><label>Source *</label><select class="input" id="nSrc">${Ls.sources.map(s => opt(s, s)).join('')}</select></div>` : `<div class="field"><label>Order value (₹)</label><input class="input" type="number" id="nV" value="${x.value || ''}"></div>`}</div>
+    <div class="grid2"><div class="field"><label>What they need</label><input class="input" id="nNeed" value="${esc(x ? x.need : '')}" placeholder="e.g. Sofa + dining chairs fabric protection"></div>
+    <div class="field"><label>Person handling</label>${personSelect('nPoc', x ? x.poc : S.b.user.name)}</div></div>
+    ${isNew ? `<div class="grid2"><div class="field"><label>Lead date</label><input class="input" type="date" id="nD" value="${S.c.today}"></div><div class="field"><label>First follow-up</label><input class="input" type="date" id="nF" value="${S.c.today}"></div></div>` : ''}
+    <div class="field"><label>Notes</label><textarea class="input" id="nN">${esc(x ? x.notes : '')}</textarea></div>`,
+    async () => {
+      const d = { id: x ? x.id : '', client: val('nC'), phone: val('nP'), email: val('nE'), city: val('nCity'), need: val('nNeed'), poc: val('nPoc'), notes: val('nN') };
+      if (isNew) Object.assign(d, { src: val('nSrc'), date: val('nD'), followUp: val('nF') }); else d.value = val('nV');
+      try { return await api('crmSaveLead', d); }
+      catch (e) {
+        const m = errMsg(e);
+        if (m.startsWith('DUPLICATE:') && confirm(m.slice(10) + '\n\nAdd as a new lead anyway?')) { d.allowDuplicate = true; return api('crmSaveLead', d); }
+        throw e;
+      }
+    }, isNew ? 'Add lead' : 'Save', false, r => { toast(isNew ? 'Lead added · ' + r.id : 'Saved'); refreshCrm(); if (!isNew) openLead(x.id); else if (S.view === 'leads') vLeads(); });
+}
+async function refreshCrm() { try { S.c = await api('crmBoot'); renderShell(); } catch (e) { } }
+
+/* ---------- calls dashboard ---------- */
+async function vCalls() {
+  const t = S.c.today, Cl = C.calls; Cl.from = Cl.from || t; Cl.to = Cl.to || t;
+  $('lBody').innerHTML = `<div class="toolbar"><label class="hint">From</label><input class="input" type="date" id="cf" value="${Cl.from}"><label class="hint">to</label><input class="input" type="date" id="ct" value="${Cl.to}">
+    <button class="btn btn-line btn-sm" id="cToday">Today</button><button class="btn btn-line btn-sm" id="cWeek">Last 7 days</button><button class="btn btn-line btn-sm" id="cMonth">This month</button></div><div id="cBox">${loadingCard()}</div>`;
+  const go = () => { Cl.from = val('cf'); Cl.to = val('ct'); vCalls(); };
+  $('cf').onchange = $('ct').onchange = go;
+  const d0 = new Date(t + 'T00:00:00');
+  const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  $('cToday').onclick = () => { Cl.from = Cl.to = t; vCalls(); };
+  $('cWeek').onclick = () => { Cl.from = iso(new Date(d0.getTime() - 6 * 864e5)); Cl.to = t; vCalls(); };
+  $('cMonth').onclick = () => { Cl.from = t.slice(0, 8) + '01'; Cl.to = t; vCalls(); };
+  try {
+    const r = await api('crmCallStats', Cl.from, Cl.to);
+    const tot = r.people.reduce((a, p) => ({ calls: a.calls + p.calls, con: a.con + p.connected, hw: a.hw + p.hotWarm, q: a.q + p.quoted }), { calls: 0, con: 0, hw: 0, q: 0 });
+    $('cBox').innerHTML = kpis([{ n: tot.calls, l: 'Calls logged' }, { n: tot.calls ? Math.round(tot.con / tot.calls * 100) + '%' : '—', l: 'Connected' }, { n: tot.hw, l: 'Hot / warm', c: 'gold' }, { n: tot.q, l: 'Quotes shared', c: 'green' }]) +
+      (r.people.length ? `<div class="card scroll"><table class="tbl"><thead><tr><th>Person</th><th class="num">Calls</th><th class="num">Connected</th><th class="num">Not connected</th><th class="num">Hot / warm</th><th class="num">Quotes shared</th><th class="num">Closed</th></tr></thead><tbody>
+      ${r.people.map(p => `<tr><td><b>${esc(p.person)}</b></td><td class="num">${p.calls}</td><td class="num">${p.connected}</td><td class="num">${p.notConnected}</td><td class="num">${p.hotWarm}</td><td class="num">${p.quoted}</td><td class="num">${p.won}</td></tr>`).join('')}</tbody></table></div>` :
+        '<div class="card"><div class="empty">No calls logged in the app for these dates. Calls made in Bronzon\'s sheet are in its Call_Log tab (Bronzon\'s sheet view) until the switch-over.</div></div>');
+  } catch (e) { crmErr(e); }
+}
+
+/* ---------- Bronzon's sheet (read-only copy) ---------- */
+async function vBronzon() {
+  const B = C.bz, tabs = S.c.bronzonTabs; if (!B.name) B.name = tabs.includes('Call_Log') ? 'Call_Log' : tabs[0];
+  $('lBody').innerHTML = `<div class="info">A live copy of Bronzon's sheet, refreshed every 15 minutes, kept here until the switch-over. New leads from it already appear under Leads.</div>
+    <div class="toolbar"><select class="input" id="bzT">${tabs.map(n => opt(n, n, n === B.name)).join('')}</select><input class="input search" id="bzQ" placeholder="Search this tab…" value="${esc(B.q)}"></div><div id="bzBox">${loadingCard()}</div>`;
+  $('bzT').onchange = () => { B.name = val('bzT'); B.page = 1; B.q = ''; vBronzon(); };
+  let t; $('bzQ').oninput = () => { clearTimeout(t); t = setTimeout(() => { B.q = val('bzQ'); B.page = 1; loadBz(); }, 350); };
+  loadBz();
+}
+async function loadBz() {
+  const B = C.bz;
+  try {
+    const r = await api('crmBronzonTab', B.name, B.page, B.q);
+    if (!$('bzBox')) return;
+    $('bzBox').innerHTML = r.rows.length ? `<div class="muted" style="margin-bottom:6px">${r.total.toLocaleString('en-IN')} rows</div><div class="card scroll" style="max-height:70vh"><table class="tbl"><thead><tr>${r.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
+      ${r.rows.map(row => `<tr>${row.map(c => /^https?:\/\//.test(c) ? `<td><a class="lk" target="_blank" rel="noopener" href="${esc(c)}">Open</a></td>` : `<td>${esc(String(c).slice(0, 140))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${pager2(r, 'bzpg')}` : '<div class="card"><div class="empty">No rows.</div></div>';
+    $('bzBox').querySelectorAll('[data-bzpg]').forEach(b => b.onclick = () => { B.page = +b.dataset.bzpg; loadBz(); });
+  } catch (e) { crmErr(e); }
+}
+
+/* ---------- QUOTES ---------- */
+const pillQ = s => `<span class="pill q-${esc(s)}">${esc(s)}</span>`;
+function vQuotes() {
+  const subs = [['list', 'Quotes']]; if (can('rates')) subs.push(['rates', 'Rate card']);
+  $('view').innerHTML = `<div class="toolbar" style="justify-content:space-between"><div><h2 class="title">Quotes</h2><p class="sub" style="margin:0">Build the quote from the rate card, attach site photos, send the PDF. Mark it Won and the job is created with its material request.</p></div>
+    ${can('editQuote') ? '<button class="btn btn-primary" id="newQ">+ New quote</button>' : ''}</div>${subs.length > 1 ? chips(subs, C.sub.quotes, 'qsub') : ''}<div id="qBody">${loadingCard()}</div>`;
+  if ($('newQ')) $('newQ').onclick = () => quoteEditor(null, null);
+  $('view').querySelectorAll('[data-qsub]').forEach(b => b.onclick = () => { C.sub.quotes = b.dataset.qsub; vQuotes(); });
+  if (C.sub.quotes === 'rates') return vRates();
+  const Q = C.quote;
+  $('qBody').innerHTML = `<div class="toolbar"><input class="input search" id="qq" placeholder="Search quote no, customer, phone, lead ID…" value="${esc(Q.q || '')}">
+    <select class="input" id="qs">${opt('', 'All statuses')}${S.c.lists.quoteStatus.map(s => opt(s, s, Q.status === s)).join('')}</select></div><div id="qList">${loadingCard()}</div>`;
+  let t; $('qq').oninput = () => { clearTimeout(t); t = setTimeout(() => { Q.q = val('qq'); Q.page = 1; loadQuotes(); }, 350); };
+  $('qs').onchange = () => { Q.status = val('qs'); Q.page = 1; loadQuotes(); };
+  loadQuotes();
+}
+async function loadQuotes() {
+  try {
+    const r = await api('crmQuotes', C.quote), s = r.stats;
+    if (!$('qList')) return;
+    const head = kpis([{ n: s.count, l: 'Quotes' }, { n: inr(s.openValue), l: 'Open (draft + sent)', c: 'gold' }, { n: s.won || 0, l: 'Won', c: 'green' }, { n: inr(s.wonValue), l: 'Won value', c: 'green' }]);
+    $('qList').innerHTML = head + (r.rows.length ? `<div class="card scroll"><table class="tbl"><thead><tr><th>Quote</th><th>Customer</th><th class="hide-m">Service</th><th class="num">Total</th><th>Status</th><th>Job</th><th></th></tr></thead><tbody>
+      ${r.rows.map(q => `<tr class="click" data-q="${esc(q.no)}"><td><b>${esc(q.label)}</b><div class="muted">${dmy(q.date)} · ${esc(q.by)}</div></td><td><b>${esc(q.customer)}</b><div class="muted">${esc(q.location)}${q.leadId ? ' · ' + esc(q.leadId) : ''}</div></td>
+        <td class="hide-m">${esc(q.service)}</td><td class="num">${inr(q.total)}</td><td>${pillQ(q.status)}</td><td>${esc(q.job || '')}</td>
+        <td>${q.pdf ? `<a class="lk" target="_blank" rel="noopener" href="${esc(q.pdf)}" onclick="event.stopPropagation()">PDF</a>` : ''}</td></tr>`).join('')}</tbody></table></div>${pager2(r, 'qpg')}` :
+      '<div class="card"><div class="empty">No quotes yet. Start one with “+ New quote”, or from a lead.</div></div>');
+    $('qList').querySelectorAll('[data-q]').forEach(tr => tr.onclick = () => openQuote(tr.dataset.q));
+    $('qList').querySelectorAll('[data-qpg]').forEach(b => b.onclick = () => { C.quote.page = +b.dataset.qpg; loadQuotes(); });
+  } catch (e) { crmErr(e); }
+}
+async function rates() { if (!C.rates) C.rates = await api('crmRates'); return C.rates; }
+async function openQuote(no) {
+  try { const q = await api('crmQuote', no); quoteEditor(q, null); } catch (e) { crmErr(e); }
+}
+/* image → small JPEG data URL */
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1100 / Math.max(im.width, im.height)); const cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/jpeg', 0.72)); }; im.onerror = rej; im.src = fr.result; };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+const thumb = p => !p ? '' : p.startsWith('data:') ? p : p.startsWith('drive:') ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.slice(6)) + '&sz=w240' : '';
+async function quoteEditor(q, lead) {
+  let R; try { R = await rates(); } catch (e) { return crmErr(e); }
+  const mats = R.materials.filter(m => m.active), matBy = {}; mats.forEach(m => matBy[m.material] = m);
+  const locked = q && q.status === 'Won' && q.job;
+  const st = {
+    leadId: q ? q.leadId : lead ? lead.id : '', customer: q ? q.customer : lead ? lead.client : '', phone: q ? q.phone : lead ? lead.phone : '',
+    location: q ? q.location : lead ? lead.city : '', date: q ? q.date : S.c.today, service: q ? q.service : R.services[0], grade: q ? q.grade : '',
+    items: q ? q.items.map(i => Object.assign({}, i)) : [], discountPct: q ? q.discountPct : '', finalPrice: '', application: q ? q.application : '', cleaning: q ? q.cleaning : '',
+    gstOn: q ? q.gstPct > 0 : S.c.gstDefault, notes: q ? q.notes : ''
+  };
+  if (!st.items.length) st.items.push({ item: '', count: 1, material: '', qty: '', rate: '' });
+  const unit = m => (matBy[m] || {}).per === 'Sq Ft' ? 'sq ft' : (matBy[m] || {}).per === 'Item' ? 'nos' : 'L';
+  const itemsFor = s => R.items.filter(i => i.active && (!s || i.service === s));
+  function calc() {
+    let tot = 0; st.items.forEach(i => { i.total = Math.round((Number(i.qty) || 0) * (Number(i.rate) || 0) * 100) / 100; tot += i.total; });
+    const app = Number(st.application) || 0, cln = Number(st.cleaning) || 0, g = st.gstOn ? S.c.gstPct : 0;
+    let disc = 0, pct = 0;
+    if (Number(st.finalPrice) > 0) { disc = Math.max(0, tot + app + cln - Number(st.finalPrice) / (1 + g / 100)); pct = tot ? disc / tot * 100 : 0; }
+    else if (Number(st.discountPct) > 0) { pct = Math.min(100, Number(st.discountPct)); disc = tot * pct / 100; }
+    const base = tot - disc + app + cln, gst = base * g / 100;
+    return { tot, disc, pct, app, cln, g, gst, grand: Math.round(base + gst) };
+  }
+  function rowHtml(i, n) {
+    const list = itemsFor(st.service), names = [...new Set(list.map(x => x.item))];
+    if (i.item && !names.includes(i.item)) names.unshift(i.item);
+    return `<tr data-row="${n}"><td style="width:92px">${thumb(i.photo) ? `<img class="qph" src="${esc(thumb(i.photo))}">` : ''}<label class="btn btn-line btn-sm" style="margin-top:4px">${i.photo ? 'Change' : '📷 Photo'}<input type="file" accept="image/*" data-ph="${n}" hidden ${locked ? 'disabled' : ''}></label></td>
+      <td><select class="input" data-f="item">${opt('', 'Choose item…')}${names.map(x => opt(x, x, x === i.item)).join('')}${opt('__other', 'Other (type)…')}</select>${i.item === '__other' || (i.item && !list.some(x => x.item === i.item)) ? `<input class="input" style="margin-top:4px" data-f="itemText" value="${esc(i.item === '__other' ? '' : i.item)}" placeholder="Item name">` : ''}</td>
+      <td style="width:70px"><input class="input qty" type="number" min="1" data-f="count" value="${esc(i.count || 1)}"></td>
+      <td><select class="input" data-f="material">${opt('', 'Material…')}${mats.map(m => opt(m.material, m.material.replace(/^Vetro Power /, ''), m.material === i.material)).join('')}</select></td>
+      <td style="width:110px"><input class="input qty" style="width:80px" type="number" min="0" step="0.5" data-f="qty" value="${esc(i.qty)}"> <span class="muted">${unit(i.material)}</span></td>
+      <td style="width:100px"><input class="input qty" style="width:90px" type="number" min="0" data-f="rate" value="${esc(i.rate)}"></td>
+      <td class="num">${inr(i.total || 0)}</td><td><button class="btn btn-danger btn-sm" data-del="${n}" ${locked ? 'disabled' : ''}>✕</button></td></tr>`;
+  }
+  function totalsHtml() {
+    const t = calc();
+    return `<table class="tbl"><tr><td>Total</td><td class="num">${inr(t.tot)}</td></tr><tr><td>Discount ${t.pct ? '(' + (Math.round(t.pct * 100) / 100) + '%)' : ''}</td><td class="num">${t.disc ? '− ' + inr(t.disc) : '—'}</td></tr>
+      <tr><td>Application charges</td><td class="num">${inr(t.app)}</td></tr><tr><td>Cleaning charges</td><td class="num">${t.cln ? inr(t.cln) : '—'}</td></tr>
+      <tr><td>GST ${t.g ? '(' + t.g + '%)' : ''}</td><td class="num">${t.g ? inr(t.gst) : '—'}</td></tr><tr><td><b>Grand total</b></td><td class="num"><b style="font-size:17px">${inr(t.grand)}</b></td></tr></table>`;
+  }
+  function render() {
+    const lockNote = locked ? `<div class="info">This quote is Won and became <b>${esc(q.job)}</b>. It can no longer be changed.</div>` : '';
+    drawerOpen(`<div class="d-head"><div style="flex:1"><h3>${q ? esc(q.label) + ' · ' + esc(q.customer) : 'New quote'}</h3><div class="muted">${q ? pillQ(q.status) + ' · ' + esc(q.by) + ' · ' + esc(q.updated || q.at) : 'Fill the items from the rate card; totals update as you type.'}</div></div><button class="btn btn-ghost" id="dX">✕</button></div>
+      <div class="d-body">${lockNote}
+      ${q && can('editQuote') ? `<div class="actions" style="margin-bottom:12px">${q.pdf ? `<a class="btn btn-line" target="_blank" rel="noopener" href="${esc(q.pdf)}">Open PDF</a>` : ''}
+        ${!locked ? `<button class="btn btn-line" data-st="Sent">Mark sent</button><button class="btn btn-gold" data-st="Won">Mark won → create job</button><button class="btn btn-danger" data-st="Lost">Mark lost</button>` : ''}
+        ${q.revisions && q.revisions.length > 1 ? `<span class="muted">Revisions: ${q.revisions.map(r => r.pdf ? `<a class="lk" target="_blank" rel="noopener" href="${esc(r.pdf)}">${r.rev ? 'R' + r.rev : 'Original'}</a>` : '').join(' · ')}</span>` : ''}</div>` : ''}
+      <div class="card"><div class="card-h"><h3>1. Customer</h3>${st.leadId ? `<span class="muted">${esc(st.leadId)}</span>` : ''}</div><div class="card-b">
+        ${!st.leadId && !q ? `<div class="field"><label>Link to a lead (search name or phone)</label><input class="input" id="qLeadQ" placeholder="Type at least 3 letters…"><div id="qLeadR"></div></div>` : ''}
+        <div class="grid3"><div class="field"><label>Customer name *</label><input class="input" data-s="customer" value="${esc(st.customer)}"></div>
+        <div class="field"><label>Phone</label><input class="input" data-s="phone" value="${esc(st.phone)}"></div>
+        <div class="field"><label>Location</label><input class="input" data-s="location" value="${esc(st.location)}"></div></div>
+        <div class="grid3"><div class="field"><label>Service</label><select class="input" data-s="service">${R.services.map(s => opt(s, s, s === st.service)).join('')}</select></div>
+        <div class="field"><label>Grade (printed)</label><input class="input" data-s="grade" value="${esc(st.grade)}" placeholder="e.g. FX or PRO"></div>
+        <div class="field"><label>Quote date</label><input class="input" type="date" data-s="date" value="${esc(st.date)}"></div></div></div></div>
+      <div class="card"><div class="card-h"><h3>2. Items</h3><span class="muted">One row per item — add a site photo to each row</span></div><div class="scroll"><table class="tbl" id="qItems"><thead><tr><th>Photo</th><th>Item</th><th>No.</th><th>Material</th><th>Qty</th><th>Rate ₹</th><th class="num">Total</th><th></th></tr></thead>
+        <tbody>${st.items.map(rowHtml).join('')}</tbody></table></div><div class="card-b">${locked ? '' : '<button class="btn btn-line btn-sm" id="qAdd">+ Add row</button> <label class="btn btn-line btn-sm">📷 Add several photos (one row each)<input type="file" accept="image/*" multiple id="qMany" hidden></label>'}</div></div>
+      <div class="card"><div class="card-h"><h3>3. Totals</h3></div><div class="card-b"><div class="grid2"><div>
+        <div class="grid2"><div class="field"><label>Discount %</label><input class="input" type="number" min="0" max="100" data-s="discountPct" value="${esc(st.discountPct)}"></div>
+        <div class="field"><label>or final price ₹</label><input class="input" type="number" min="0" data-s="finalPrice" value="${esc(st.finalPrice)}"></div></div>
+        <div class="grid2"><div class="field"><label>Application charges ₹</label><input class="input" type="number" min="0" data-s="application" value="${esc(st.application)}"></div>
+        <div class="field"><label>Cleaning charges ₹</label><input class="input" type="number" min="0" data-s="cleaning" value="${esc(st.cleaning)}"></div></div>
+        <label class="hint"><input type="checkbox" data-s="gstOn" ${st.gstOn ? 'checked' : ''}> Add GST (${S.c.gstPct}%)</label>
+        <div class="field" style="margin-top:10px"><label>Special requirements (printed)</label><textarea class="input" data-s="notes">${esc(st.notes)}</textarea></div></div>
+        <div id="qTot">${totalsHtml()}</div></div></div></div>
+      ${locked ? '' : `<div class="actions" style="justify-content:flex-end"><span class="err" id="qErr"></span><button class="btn btn-line" id="qSave">${q ? 'Save as new revision' : 'Save draft + PDF'}</button><button class="btn btn-primary" id="qSend">${q ? 'Save revision & mark sent' : 'Save & mark sent'}</button></div>`}
+      </div>`);
+    bind();
+  }
+  function refreshTotals() { $('qTot').innerHTML = totalsHtml(); $('qItems').querySelectorAll('tr[data-row]').forEach(tr => { const i = st.items[+tr.dataset.row]; tr.querySelector('td.num').textContent = inr(i.total || 0); }); }
+  function bind() {
+    $('dX').onclick = drawerClose;
+    const D = $('drawer');
+    D.querySelectorAll('[data-s]').forEach(el => {
+      const k = el.dataset.s;
+      el.oninput = el.onchange = () => {
+        st[k] = el.type === 'checkbox' ? el.checked : el.value;
+        if (k === 'finalPrice' && el.value) { st.discountPct = ''; const d = D.querySelector('[data-s=discountPct]'); if (d) d.value = ''; }
+        if (k === 'discountPct' && el.value) { st.finalPrice = ''; const d = D.querySelector('[data-s=finalPrice]'); if (d) d.value = ''; }
+        if (k === 'service' && el.tagName === 'SELECT') { render(); return; }
+        refreshTotals();
+      };
+    });
+    D.querySelectorAll('tr[data-row]').forEach(tr => {
+      const n = +tr.dataset.row, it = st.items[n];
+      tr.querySelectorAll('[data-f]').forEach(el => {
+        el.onchange = el.oninput = () => {
+          const f = el.dataset.f;
+          if (f === 'item') {
+            it.item = el.value;
+            const pick = R.items.filter(x => x.item === el.value && x.service === st.service);
+            const cur = pick.find(x => x.material === it.material) || pick[0];
+            if (cur && el.tagName === 'SELECT') { it.material = cur.material; it.rate = (matBy[cur.material] || {}).price || ''; if (cur.usual) it.qty = cur.usual * (Number(it.count) || 1); }
+            if (el.tagName === 'SELECT') { render(); return; }
+          } else if (f === 'itemText') it.item = el.value;
+          else if (f === 'material') { it.material = el.value; it.rate = (matBy[el.value] || {}).price || it.rate; const u = R.items.find(x => x.item === it.item && x.material === el.value); if (u && u.usual) it.qty = u.usual * (Number(it.count) || 1); render(); return; }
+          else if (f === 'count') { const u = R.items.find(x => x.item === it.item && x.material === it.material); it.count = el.value; if (u && u.usual) { it.qty = u.usual * (Number(el.value) || 1); const qi = tr.querySelector('[data-f=qty]'); if (qi) qi.value = it.qty; } }
+          else it[f] = el.value;
+          refreshTotals();
+        };
+      });
+    });
+    D.querySelectorAll('[data-ph]').forEach(inp => inp.onchange = async () => { if (!inp.files[0]) return; st.items[+inp.dataset.ph].photo = await shrink(inp.files[0]); render(); });
+    D.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { st.items.splice(+b.dataset.del, 1); if (!st.items.length) st.items.push({ item: '', count: 1, material: '', qty: '', rate: '' }); render(); });
+    if ($('qAdd')) $('qAdd').onclick = () => { st.items.push({ item: '', count: 1, material: '', qty: '', rate: '' }); render(); };
+    if ($('qMany')) $('qMany').onchange = async () => {
+      const files = [...$('qMany').files];
+      if (st.items.length === 1 && !st.items[0].item && !st.items[0].photo) st.items = [];
+      for (const f of files) st.items.push({ item: '', count: 1, material: '', qty: '', rate: '', photo: await shrink(f) });
+      render();
+    };
+    if ($('qLeadQ')) { let t; $('qLeadQ').oninput = () => { clearTimeout(t); const v = val('qLeadQ'); if (v.length < 3) { $('qLeadR').innerHTML = ''; return; } t = setTimeout(async () => {
+      const r = await api('crmLeads', { view: 'all', q: v, size: 6 }); if (!$('qLeadR')) return;
+      $('qLeadR').innerHTML = r.rows.map(x => `<div class="item lk" data-pick="${esc(x.id)}" style="padding:6px 0;cursor:pointer">${esc(x.id)} · <b>${esc(x.client)}</b> · ${esc(x.phone)} · ${esc(x.city)}</div>`).join('') || '<div class="hint">No match — fill the customer by hand.</div>';
+      $('qLeadR').querySelectorAll('[data-pick]').forEach(el => el.onclick = () => { const x = r.rows.find(y => y.id === el.dataset.pick); Object.assign(st, { leadId: x.id, customer: x.client, phone: x.phone, location: x.city }); render(); });
+    }, 300); }; }
+    D.querySelectorAll('[data-st]').forEach(b => b.onclick = () => setQuoteStatus(q, b.dataset.st));
+    const save = async status => {
+      $('qErr').textContent = ''; $('qSave').disabled = $('qSend').disabled = true; $('qSend').textContent = 'Saving & making PDF…';
+      try {
+        const d = Object.assign({}, st, { no: q ? q.no : '', status: status, items: st.items.map(i => ({ item: i.item === '__other' ? '' : i.item, count: i.count, material: i.material, qty: i.qty, rate: i.rate, photo: i.photo || '' })) });
+        const r = await api('crmSaveQuote', d);
+        toast('Saved ' + r.label + ' · ' + inr(r.total)); refreshCrm();
+        const fresh = await api('crmQuote', r.no); quoteEditor(fresh, null);
+        if (S.view === 'quotes') loadQuotes();
+      } catch (e) { const m = errMsg(e); if (m === 'SESSION_EXPIRED') { saveToken(''); show('login'); } else if ($('qErr')) $('qErr').textContent = m; }
+      if ($('qSave')) { $('qSave').disabled = $('qSend').disabled = false; }
+    };
+    if ($('qSave')) { $('qSave').onclick = () => save('Draft'); $('qSend').onclick = () => save('Sent'); }
+  }
+  render();
+}
+function setQuoteStatus(q, status) {
+  if (status !== 'Won') return confirmCrm(`Mark ${q.label} as ${status}?`, () => api('crmQuoteStatus', q.no, status, {}), () => { toast('Quote ' + status.toLowerCase()); refreshCrm(); openQuote(q.no); if (S.view === 'quotes') loadQuotes(); });
+  const ap = S.b.applicators.filter(a => a.status === 'Active');
+  crmModal('Won · ' + q.label + ' · ' + q.customer, `<div class="info">This creates the job in Material Control and raises the material request from the quote (${esc(q.materialSummary || 'materials on the quote')}). Stores then issue against it as usual.</div>
+    <div class="grid2"><div class="field"><label>Applicator</label><select class="input" id="wAp">${opt('', 'Choose later')}${ap.map(a => opt(a.id, a.name + ' · ' + a.type + (a.gate.blocked ? ' (blocked)' : ''))).join('')}</select></div>
+    <div class="field"><label>Service date</label><input class="input" type="date" id="wStart"></div></div>
+    <div class="grid2"><div class="field"><label>Site address</label><input class="input" id="wSite"></div><div class="field"><label>Area (sq ft)</label><input class="input" type="number" min="0" id="wArea"></div></div>`,
+    () => api('crmQuoteStatus', q.no, 'Won', { applicatorId: val('wAp'), start: val('wStart'), site: val('wSite'), area: val('wArea') }), 'Mark won & create job', false,
+    async r => { toast('Won · ' + r.job + ' created' + (r.requests && r.requests.length ? ' with ' + r.requests.length + ' material request line(s)' : '')); if (r.warnings && r.warnings.length) setTimeout(() => toast(r.warnings.join(' · '), true), 3900); await load(true); refreshCrm(); openQuote(q.no); });
+}
+function confirmCrm(text, fn, after) { crmModal('Please confirm', `<p style="margin:0">${esc(text)}</p>`, fn, 'Confirm', true, after); }
+
+/* ---------- rate card (Admin) ---------- */
+async function vRates() {
+  let R; try { C.rates = null; R = await rates(); } catch (e) { return crmErr(e); }
+  const M = R.materials.map(m => Object.assign({}, m)), I = R.items.map(i => Object.assign({}, i));
+  const draw = () => {
+    $('qBody').innerHTML = `<div class="info">Materials and prices used on every new quote. “Stock product” and pack size let a won quote raise the material request automatically (litres ÷ litres per pack, or sq ft ÷ sq ft per pack, rounded up).</div>
+      <div class="card"><div class="card-h"><h3>Materials & prices</h3></div><div class="scroll"><table class="tbl"><thead><tr><th>Material</th><th>Priced per</th><th>Price ₹</th><th>Stock product (for material request)</th><th>Litres / pack</th><th>Sq ft / pack</th><th>Active</th></tr></thead><tbody>
+      ${M.map((m, n) => `<tr><td><input class="input" data-m="${n}" data-k="material" value="${esc(m.material)}"></td><td><select class="input" data-m="${n}" data-k="per">${['Litre', 'Sq Ft', 'Item'].map(p => opt(p, p, p === m.per)).join('')}</select></td>
+        <td><input class="input qty" type="number" data-m="${n}" data-k="price" value="${m.price}"></td><td><select class="input" data-m="${n}" data-k="stockKey">${opt('', '— none —')}${R.products.map(p => opt(p.key, p.name, p.key === m.stockKey)).join('')}</select></td>
+        <td><input class="input qty" type="number" step="0.25" data-m="${n}" data-k="unitL" value="${m.unitL || ''}"></td><td><input class="input qty" type="number" data-m="${n}" data-k="unitSqft" value="${m.unitSqft || ''}"></td>
+        <td><input type="checkbox" data-m="${n}" data-k="active" ${m.active ? 'checked' : ''}></td></tr>`).join('')}</tbody></table></div><div class="card-b"><button class="btn btn-line btn-sm" id="rmAdd">+ Material</button></div></div>
+      <div class="card"><div class="card-h"><h3>Items the agent can pick (${I.length})</h3></div><div class="scroll" style="max-height:60vh"><table class="tbl"><thead><tr><th>Service</th><th>Item / surface</th><th>Material</th><th>Usual qty per item</th><th>Active</th></tr></thead><tbody>
+      ${I.map((i, n) => `<tr><td><select class="input" data-i="${n}" data-k="service">${R.services.map(s => opt(s, s, s === i.service)).join('')}</select></td><td><input class="input" data-i="${n}" data-k="item" value="${esc(i.item)}"></td>
+        <td><select class="input" data-i="${n}" data-k="material">${M.map(m => opt(m.material, m.material, m.material === i.material)).join('')}</select></td><td><input class="input qty" type="number" step="0.5" data-i="${n}" data-k="usual" value="${i.usual || ''}"></td>
+        <td><input type="checkbox" data-i="${n}" data-k="active" ${i.active ? 'checked' : ''}></td></tr>`).join('')}</tbody></table></div><div class="card-b"><button class="btn btn-line btn-sm" id="riAdd">+ Item</button></div></div>
+      <div class="actions" style="justify-content:flex-end"><button class="btn btn-primary" id="rSave">Save rate card</button></div>`;
+    $('qBody').querySelectorAll('[data-m]').forEach(el => el.onchange = () => { M[+el.dataset.m][el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; });
+    $('qBody').querySelectorAll('[data-i]').forEach(el => el.onchange = () => { I[+el.dataset.i][el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; });
+    $('rmAdd').onclick = () => { M.push({ material: '', per: 'Litre', price: 0, active: true }); draw(); };
+    $('riAdd').onclick = () => { I.unshift({ service: R.services[0], item: '', material: (M[0] || {}).material, usual: '', active: true }); draw(); };
+    $('rSave').onclick = async () => { try { await api('crmSaveRates', { materials: M, items: I }); C.rates = null; toast('Rate card saved'); } catch (e) { crmErr(e); } };
+  };
+  draw();
+}
+
+/* ---------- MARKETING ---------- */
+function vMkt() {
+  const subs = [['spend', 'Ad spend & results']]; if (can('feedback')) subs.push(['fb', 'Team feedback']);
+  $('view').innerHTML = `<h2 class="title">Marketing</h2><p class="sub">Spend per campaign against the leads and wins it brought in.</p>${chips(subs, C.sub.mkt, 'msub')}<div id="mBody">${loadingCard()}</div>`;
+  $('view').querySelectorAll('[data-msub]').forEach(b => b.onclick = () => { C.sub.mkt = b.dataset.msub; vMkt(); });
+  return C.sub.mkt === 'fb' ? vFeedback() : vSpend();
+}
+async function vSpend() {
+  try {
+    const r = await api('crmSpend'), admin = can('editSpend');
+    const sp = r.spend.reduce((a, x) => a + x.spend, 0), res = r.spend.reduce((a, x) => a + x.results, 0);
+    $('mBody').innerHTML = kpis([{ n: inr(sp), l: 'Ad spend recorded' }, { n: res.toLocaleString('en-IN'), l: 'Results (leads) reported' }, { n: res ? inr(sp / res) : '—', l: 'Cost per result', c: 'gold' }, { n: r.leads.filter(x => x.month === S.c.today.slice(0, 7)).reduce((a, x) => a + x.leads, 0), l: 'Leads this month' }]) +
+      `<div class="card"><div class="card-h"><h3>Ad spend</h3><div class="spacer"></div>${admin ? '<button class="btn btn-primary btn-sm" id="spAdd">+ Add spend</button>' : ''}</div>${r.spend.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Month</th><th>Campaign / source</th><th class="num">Spend</th><th class="num">Results</th><th class="num">Cost / result</th><th>Notes</th><th></th></tr></thead><tbody>
+      ${r.spend.map((x, n) => `<tr><td>${esc(x.month)}</td><td><b>${esc(x.source)}</b></td><td class="num">${inr(x.spend)}</td><td class="num">${x.results}</td><td class="num">${x.cpr ? inr(x.cpr) : '—'}</td><td class="muted">${esc(x.notes)}</td><td>${admin ? `<button class="btn btn-ghost btn-sm" data-sp="${n}">Edit</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No spend recorded yet. Bronzon\'s spend-calculator figures are under Leads › Bronzon\'s sheet until the switch-over.</div>'}</div>
+      <div class="card"><div class="card-h"><h3>Leads by month and source</h3></div><div class="scroll" style="max-height:60vh"><table class="tbl"><thead><tr><th>Month</th><th>Source</th><th class="num">Leads</th><th class="num">Won</th><th class="num">Won value</th></tr></thead><tbody>
+      ${r.leads.map(x => `<tr><td>${esc(x.month)}</td><td>${esc(x.source)}</td><td class="num">${x.leads}</td><td class="num">${x.won}</td><td class="num">${x.value ? inr(x.value) : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
+    const form = x => crmModal(x ? 'Edit spend' : 'Add ad spend', `<div class="grid2"><div class="field"><label>Month</label><input class="input" type="month" id="sM" value="${esc(x ? x.month : S.c.today.slice(0, 7))}"></div>
+      <div class="field"><label>Campaign / source *</label><input class="input" id="sS" value="${esc(x ? x.source : '')}" placeholder="e.g. FPF · Meta lead ads"></div></div>
+      <div class="grid2"><div class="field"><label>Spend ₹</label><input class="input" type="number" id="sV" value="${x ? x.spend : ''}"></div><div class="field"><label>Results (leads)</label><input class="input" type="number" id="sR" value="${x ? x.results : ''}"></div></div>
+      <div class="field"><label>Notes</label><input class="input" id="sN" value="${esc(x ? x.notes : '')}"></div>${x ? '<label class="hint"><input type="checkbox" id="sDel"> Delete this line</label>' : ''}`,
+      () => api('crmSaveSpend', { row: x ? x.row : '', month: val('sM'), source: val('sS'), spend: val('sV'), results: val('sR'), notes: val('sN'), remove: x && $('sDel').checked }), 'Save', false, () => { toast('Saved'); vSpend(); });
+    if ($('spAdd')) $('spAdd').onclick = () => form(null);
+    $('mBody').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => form(r.spend[+b.dataset.sp]));
+  } catch (e) { crmErr(e); }
+}
+async function vFeedback() {
+  try {
+    const r = await api('crmFeedback'), admin = S.b.user.role === 'Admin';
+    $('mBody').innerHTML = `<div class="card"><div class="card-b"><div class="field"><label>Feedback on leads, the tracker or this app</label><textarea class="input" id="fbT" placeholder="e.g. Leads from Reel 8 are mostly outside Mumbai"></textarea></div><button class="btn btn-primary" id="fbAdd">Send feedback</button></div></div>
+      <div class="card">${r.length ? `<div class="act-list">${r.map(x => `<div class="item" style="cursor:default"><span class="dot" style="background:${x.status === 'Done' ? 'var(--green)' : 'var(--gold)'}"></span><div style="flex:1;white-space:pre-line">${esc(x.text)}<div class="muted">${esc(x.by)} · ${esc(x.at)}</div></div>${admin ? `<button class="btn btn-line btn-sm" data-fb="${x.row}" data-st="${x.status === 'Done' ? 'Open' : 'Done'}">${x.status === 'Done' ? 'Reopen' : 'Mark done'}</button>` : pillSt(x.status)}</div>`).join('')}</div>` : '<div class="empty">No feedback yet.</div>'}</div>`;
+    $('fbAdd').onclick = async () => { try { await api('crmSaveFeedback', { text: val('fbT') }); toast('Thanks — sent'); vFeedback(); } catch (e) { crmErr(e); } };
+    $('mBody').querySelectorAll('[data-fb]').forEach(b => b.onclick = async () => { await api('crmSaveFeedback', { row: b.dataset.fb, status: b.dataset.st }).catch(crmErr); vFeedback(); });
+  } catch (e) { crmErr(e); }
+}
+
+/* ---------- TEAM (Admin) ---------- */
+function vTeam() {
+  $('view').innerHTML = `<h2 class="title">Team & access</h2><p class="sub">Give people access, change roles, and keep test data out of the books.</p>${chips([['users', 'People & access codes'], ['data', 'Data tools']], C.sub.team, 'tsub')}<div id="tBody">${loadingCard()}</div>`;
+  $('view').querySelectorAll('[data-tsub]').forEach(b => b.onclick = () => { C.sub.team = b.dataset.tsub; vTeam(); });
+  return C.sub.team === 'data' ? vData() : vUsers();
+}
+const ROLE_HELP = { Admin: 'Everything, including team & rate card', Sales: 'Leads, calls, quotes, jobs & material requests', Inventory: 'Issue queue, returns, stock', Accounts: 'Costs, reconciliation, closing jobs; can view leads & quotes' };
+async function vUsers() {
+  try {
+    const r = await api('adminUsers');
+    $('tBody').innerHTML = `<div class="card"><div class="card-h"><h3>People (${r.users.filter(u => u.active).length} active)</h3><div class="spacer"></div><button class="btn btn-primary btn-sm" id="uAdd">+ Add person</button></div><div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Email (login)</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+      ${r.users.map((u, n) => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${esc(u.role)}<div class="muted">${esc(ROLE_HELP[u.role] || '')}</div></td><td>${u.active ? pillSt('Active') : '<span class="pill st-Inactive">Inactive</span>'}</td>
+        <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-ue="${n}">Edit</button><button class="btn btn-ghost btn-sm" data-ur="${n}">New code</button></td></tr>`).join('')}</tbody></table></div></div>
+      <div class="note">Each person signs in with their email and a 6-digit access code. The code is shown once when you add someone or press “New code” — share it with them privately (WhatsApp/SMS). Pressing “New code” signs them out of old devices the next time their session ends.</div>`;
+    const showCode = (r2, name) => crmModal('Access code for ' + name, `<p>Share this with ${esc(name)}:</p><div class="kpi" style="text-align:center"><div class="n" style="letter-spacing:.2em">${esc(r2.code)}</div><div class="l">Email: ${esc(r2.email)}</div></div><p class="hint">App link: ${esc(location.href.split('?')[0])}</p>`, null, null, true);
+    const form = u => crmModal(u ? 'Edit ' + u.name : 'Add person', `<div class="grid2"><div class="field"><label>Name *</label><input class="input" id="uN" value="${esc(u ? u.name : '')}"></div><div class="field"><label>Work email (their login) *</label><input class="input" id="uE" value="${esc(u ? u.email : '')}" ${u ? 'disabled' : ''}></div></div>
+      <div class="grid2"><div class="field"><label>Role</label><select class="input" id="uR">${r.roles.map(x => opt(x, x + ' — ' + ROLE_HELP[x], u ? u.role === x : x === 'Sales')).join('')}</select></div>${u ? `<div class="field"><label>Status</label><select class="input" id="uA">${opt('1', 'Active', u.active)}${opt('0', 'Inactive (cannot sign in)', !u.active)}</select></div>` : ''}</div>`,
+      () => api('adminSaveUser', { email: u ? u.email : val('uE'), name: val('uN'), role: val('uR'), active: u ? val('uA') === '1' : true }), u ? 'Save' : 'Add & create code', false,
+      r2 => { vUsers(); refreshCrm(); if (r2.code) showCode(r2, val('uN') || r2.email); else toast('Saved'); });
+    $('uAdd').onclick = () => form(null);
+    $('tBody').querySelectorAll('[data-ue]').forEach(b => b.onclick = () => form(r.users[+b.dataset.ue]));
+    $('tBody').querySelectorAll('[data-ur]').forEach(b => b.onclick = () => { const u = r.users[+b.dataset.ur]; confirmCrm(`Make a new access code for ${u.name}? Their old code stops working.`, () => api('adminResetCode', u.email), r2 => showCode(r2, u.name)); });
+  } catch (e) { crmErr(e); }
+}
+function vData() {
+  const jobs = S.b.jobs.slice().sort((a, b) => a.id < b.id ? 1 : -1);
+  $('tBody').innerHTML = `<div class="card"><div class="card-h"><h3>Remove a test job</h3></div><div class="card-b">
+    <p style="margin-top:0">Deletes the job <b>and</b> its material requests, issues and returns, as if it never happened. Stock counts are not touched. A record of what was removed goes to the Activity Log. Use only for test or duplicate jobs — for a real job that didn't happen, use <i>Cancel job</i> instead so the history stays.</p>
+    <div class="grid2"><div class="field"><label>Job</label><select class="input" id="pJ">${opt('', 'Choose…')}${jobs.map(j => opt(j.id, j.id + ' · ' + j.client + ' · ' + j.status)).join('')}</select></div>
+    <div class="field"><label>Type the job number again to confirm</label><input class="input" id="pC" placeholder="e.g. JOB-0012"></div></div>
+    <button class="btn btn-danger" id="pGo" style="border:1px solid var(--red)">Remove test job permanently</button></div></div>
+    <div class="card"><div class="card-h"><h3>Testing safely next time</h3></div><div class="card-b"><ol style="margin:0;padding-left:18px;line-height:1.7">
+    <li>Start the customer name with <b>TEST</b> (e.g. “TEST Sofa job”) so test jobs are easy to spot.</li><li>Test as normal — request, issue, return.</li>
+    <li>Come here, pick the TEST job, type its number and remove it. Repeat for each test job.</li>
+    <li>Test leads: open the lead, set lead status “Dropped” and note “test”. Test quotes: mark them Lost.</li></ol></div></div>`;
+  $('pGo').onclick = () => {
+    const id = val('pJ'); if (!id) return toast('Choose a job', true);
+    confirmCrm(`Permanently remove ${id} and all its material entries? This cannot be undone.`, () => api('adminPurgeJob', id, val('pC')), async r => { toast(`Removed ${r.jobs} job, ${r.requests} request line(s), ${r.movements} movement(s)`); await load(); S.view = 'team'; C.sub.team = 'data'; renderShell(); render(); });
+  };
+}
+
+</script>
+</body>
+</html>
