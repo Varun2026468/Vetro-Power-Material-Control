@@ -60,6 +60,10 @@ h2.title{margin:0 0 4px;font-size:20px}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .kpi .n{font-size:23px;font-weight:700;line-height:1.15}
 .kpi .l{font-size:12px;color:var(--mute);margin-top:3px}
+.kpis.six{grid-template-columns:repeat(6,1fr)}.kpi.big .n{font-size:28px}.kpi .d{font-size:11.5px;margin-top:6px}.kpi[title]{cursor:help}
+.lg{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}.lg i,.tip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 2px 0 6px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.55;box-shadow:0 6px 18px rgba(0,0,0,.12);white-space:nowrap;z-index:5}.tip i{margin-left:0}
+.fun{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;margin:7px 0;font-size:13px}.fun .fb{background:#EEF2F3;border-radius:4px;height:16px}.fun .fb i{display:block;height:100%;background:#008C9E;border-radius:4px}.fun .fn{text-align:right;font-weight:600}
 .kpi.red .n{color:var(--red)}.kpi.amber .n{color:var(--amber)}.kpi.green .n{color:var(--green)}.kpi.gold .n{color:#9C7B12}
 /* cards & tables */
 .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
@@ -138,7 +142,8 @@ h2.title{margin:0 0 4px;font-size:20px}
 .st-Inactive{background:var(--grey-l);color:#8A9599}
 img.qph{width:80px;height:60px;object-fit:cover;border-radius:6px;display:block}
 #qItems td{vertical-align:top}#qItems .input{min-width:0}
-@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.facts{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1100px){.kpis.six{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){.kpis,.kpis.six{grid-template-columns:repeat(2,1fr)}.facts{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:640px){
   .wrap{padding:14px 12px 50px}.top-in{padding:10px 12px;gap:8px}.nav-in{padding:0 8px}.me,#refreshBtn{display:none}
   .brand{font-size:15px;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -272,6 +277,7 @@ function navItems() {
   if (S.b.checks && S.b.user.role !== 'Sales') items.push(['check', 'Stock check', S.b.checks.filter(c => c.gap > 0).length]);
   items.push(['appl', 'Applicators']);
   if (S.c && S.c.can.leads) items.splice(1, 0, ['leads', 'Leads', S.c.followUpsDue], ['quotes', 'Quotes']);
+  if (S.c && S.c.can.dashboard) items.splice(1, 0, ['sales', 'Sales dashboard']);
   if (S.c && S.c.can.marketing) items.push(['mkt', 'Marketing']);
   if (S.c && S.c.can.team) items.push(['team', 'Team']);
   return items;
@@ -280,11 +286,12 @@ function renderShell() {
   const b = S.b;
   document.title = b.app; $('brand').textContent = b.app; $('loginTitle').textContent = b.app;
   $('meName').textContent = b.user.name; $('meRole').textContent = b.user.role;
+  if (!S.landed && S.c) { S.landed = 1; if (S.b.user.role === 'Sales' && navItems().some(n => n[0] === 'sales')) S.view = 'sales'; }
   if (!navItems().some(n => n[0] === S.view)) S.view = 'home';
   $('nav').innerHTML = navItems().map(([k, l, n]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''}">${l}${n ? `<span class="badge">${n}</span>` : ''}</button>`).join('');
 }
 $('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.view = b.dataset.v; renderShell(); render(); window.scrollTo(0, 0); };
-function render() { ({ home: vHome, jobs: vJobs, issue: vIssue, returns: vReturns, recon: vRecon, stock: vStock, check: vCheck, appl: vAppl, leads: vLeads, quotes: vQuotes, mkt: vMkt, team: vTeam })[S.view](); }
+function render() { ({ home: vHome, jobs: vJobs, issue: vIssue, returns: vReturns, recon: vRecon, stock: vStock, check: vCheck, appl: vAppl, sales: vSales, leads: vLeads, quotes: vQuotes, mkt: vMkt, team: vTeam })[S.view](); }
 
 /* ============ views ============ */
 function kpis(list) { return `<div class="kpis">${list.map(k => `<div class="kpi ${k.c || ''}"><div class="n">${k.n}</div><div class="l">${k.l}</div></div>`).join('')}</div>`; }
@@ -669,9 +676,11 @@ function vLeads() {
   const subs = [['list', 'Leads', c.followUpsDue], ['calls', 'Calls dashboard']];
   if (can('bronzon') && c.bronzonTabs.length) subs.push(['bz', "Bronzon's sheet"]);
   $('view').innerHTML = `<div class="toolbar" style="justify-content:space-between"><div><h2 class="title">Leads</h2><p class="sub" style="margin:0">Every enquiry from ads, website, calls and referrals — work them here, quote, and win.</p></div>
-    ${can('editLead') ? '<button class="btn btn-primary" id="addLead">+ Add lead</button>' : ''}</div>
+    <div class="actions">${can('importLeads') ? '<button class="btn btn-line" id="lImp">⬆ Import</button>' : ''}${can('export') ? '<button class="btn btn-line" id="lExp">⬇ Export</button>' : ''}${can('editLead') ? '<button class="btn btn-primary" id="addLead">+ Add lead</button>' : ''}</div></div>
     ${chips(subs, C.sub.leads, 'lsub')}<div id="lBody">${loadingCard()}</div>`;
   if ($('addLead')) $('addLead').onclick = () => leadForm();
+  if ($('lImp')) $('lImp').onclick = () => importDialog();
+  if ($('lExp')) $('lExp').onclick = () => exportDialog('leads');
   $('view').querySelectorAll('[data-lsub]').forEach(b => b.onclick = () => { C.sub.leads = b.dataset.lsub; vLeads(); });
   if (C.sub.leads === 'calls') return vCalls();
   if (C.sub.leads === 'bz') return vBronzon();
@@ -704,10 +713,11 @@ async function loadLeads() {
         <td class="hide-m muted">${esc(x.src.replace(/^App · /, ''))}${x.platform && !x.src.startsWith('App') ? ' · ' + esc(x.platform) : ''}</td><td>${esc(x.poc || '—')}</td>
         <td>${stPill(x.stage)}<div class="muted">${esc(x.status || x.call || '')}</div></td>
         <td class="${x.due ? 'flag' : ''}">${x.followUp ? dmy(x.followUp) : '<span class="muted">—</span>'}</td>
-        <td class="hide-m">${x.quoteNo ? (x.quoteLink ? `<a class="lk" target="_blank" rel="noopener" href="${esc(x.quoteLink)}" onclick="event.stopPropagation()">${esc(x.quoteNo)}</a>` : esc(x.quoteNo)) : ''}</td>
+        <td class="hide-m">${x.quoteNo ? (x.quoteLink ? `<a class="lk" target="_blank" rel="noopener" href="${esc(x.quoteLink)}" onclick="event.stopPropagation()">${esc(x.quoteNo)}</a>` : esc(x.quoteNo)) : can('editQuote') && x.stage !== 'Won' && x.stage !== 'Lost' ? `<button class="btn btn-ghost btn-sm" data-aq="${esc(x.id)}" title="Make a draft quote from this lead's details">⚡ Quote</button>` : ''}</td>
         <td class="num">${x.value ? inr(x.value) : x.quoteTotal ? '<span class="muted">' + inr(x.quoteTotal) + '</span>' : ''}${x.job ? `<div class="muted">${esc(x.job)}</div>` : ''}</td></tr>`).join('')}
       </tbody></table></div>${pager2(r, 'lpg')}`;
     box.querySelectorAll('[data-lead]').forEach(tr => tr.onclick = () => openLead(tr.dataset.lead));
+    box.querySelectorAll('[data-aq]').forEach(b => b.onclick = ev => { ev.stopPropagation(); autoQuote(b.dataset.aq, b); });
     box.querySelectorAll('[data-lpg]').forEach(b => b.onclick = () => { C.lead.page = +b.dataset.lpg; loadLeads(); window.scrollTo(0, 0); });
   } catch (e) { crmErr(e); box.innerHTML = '<div class="card"><div class="empty">Could not load leads.</div></div>'; }
 }
@@ -719,7 +729,7 @@ async function openLead(id) {
     drawerOpen(`<div class="d-head"><div style="flex:1"><h3>${esc(x.client)}</h3><div class="muted">${esc(x.id)} · ${esc(x.src)} · ${dmy(x.date)}</div>
       <div style="margin-top:6px">${stPill(x.stage)} ${x.due ? '<span class="pill st-Pending">Follow-up due</span>' : ''}</div></div><button class="btn btn-ghost" id="dX">✕</button></div>
       <div class="d-body">
-      ${can('editLead') ? `<div class="actions" style="margin-bottom:14px"><button class="btn btn-primary" id="lCall">📞 Log call / update</button><button class="btn btn-gold" id="lQuote">＋ New quote</button><button class="btn btn-line" id="lEdit">Edit details</button></div>` : ''}
+      ${can('editLead') ? `<div class="actions" style="margin-bottom:14px"><button class="btn btn-primary" id="lCall">📞 Log call / update</button><button class="btn btn-gold" id="lAuto">⚡ Quote in one click</button><button class="btn btn-line" id="lQuote">＋ Blank quote</button><button class="btn btn-line" id="lEdit">Edit details</button></div>` : ''}
       <div class="card"><div class="card-b"><div class="facts">${f('Phone', tel(x.phone))}${f('Email', esc(x.email))}${f('City', esc(x.city))}${f('Person', esc(x.poc))}
         ${f('Connected', esc(x.connected))}${f('Call status', esc(x.call))}${f('Lead status', esc(x.status))}${f('Next follow-up', x.followUp ? dmy(x.followUp) : '')}
         ${f('Need', esc(x.need))}${f('Campaign / ad', esc(x.campaign))}${f('Enquiry ID', esc(x.enq))}${f('Calls logged', x.calls ? String(x.calls) : '')}
@@ -730,7 +740,7 @@ async function openLead(id) {
       <div class="card"><div class="card-h"><h3>Call history</h3></div>${r.calls.length ? `<div class="act-list">${r.calls.map(c => `<div class="item" style="cursor:default"><span class="dot" style="background:${c.connected === 'Connected' ? 'var(--green)' : 'var(--amber)'}"></span><div style="flex:1"><b>${esc(c.by)}</b> · ${esc([c.connected, c.call, c.status].filter(Boolean).join(' · '))}${c.note ? `<div class="muted">${esc(c.note)}</div>` : ''}</div><div class="muted">${esc(c.at)}${c.next ? '<br>next ' + dmy(c.next) : ''}</div></div>`).join('')}</div>` : '<div class="empty">No calls logged in the app yet.</div>'}</div>
       </div>`);
     $('dX').onclick = drawerClose;
-    if ($('lCall')) { $('lCall').onclick = () => callForm(x); $('lEdit').onclick = () => leadForm(x); $('lQuote').onclick = () => { drawerClose(); quoteEditor(null, x); }; }
+    if ($('lCall')) { $('lCall').onclick = () => callForm(x); $('lEdit').onclick = () => leadForm(x); $('lQuote').onclick = () => { drawerClose(); quoteEditor(null, x); }; if ($('lAuto')) $('lAuto').onclick = () => autoQuote(x.id, $('lAuto')); }
     $('drawer').querySelectorAll('[data-q]').forEach(tr => tr.onclick = () => { drawerClose(); openQuote(tr.dataset.q); });
   } catch (e) { drawerClose(); crmErr(e); }
 }
@@ -786,6 +796,247 @@ function leadForm(x) {
       }
     }, isNew ? 'Add lead' : 'Save', false, r => { toast(isNew ? 'Lead added · ' + r.id : 'Saved'); refreshCrm(); if (!isNew) openLead(x.id); else if (S.view === 'leads') vLeads(); });
 }
+/* ============ SALES DASHBOARD · EXPORT / IMPORT · ONE-CLICK QUOTE ============ */
+const SD = { preset: 'today', from: '', to: '', poc: '', src: '', data: null };
+const CH = { con: '#008C9E', nc: '#C47A00', oth: '#B8C2C5' };
+const isoD = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+function sdRange(p) {
+  const t = new Date(S.c.today + 'T12:00:00'), y = t.getFullYear(), m = t.getMonth();
+  const day = n => { const d = new Date(t); d.setDate(d.getDate() + n); return isoD(d); };
+  switch (p) {
+    case 'today': return [S.c.today, S.c.today];
+    case 'yesterday': return [day(-1), day(-1)];
+    case 'week': { const w = (t.getDay() + 6) % 7; return [day(-w), S.c.today]; }
+    case 'last7': return [day(-6), S.c.today];
+    case 'month': return [isoD(new Date(y, m, 1, 12)), S.c.today];
+    case 'lastmonth': return [isoD(new Date(y, m - 1, 1, 12)), isoD(new Date(y, m, 0, 12))];
+    case 'year': return [y + '-01-01', S.c.today];
+    case 'fy': { const fy = m >= 3 ? y : y - 1; return [fy + '-04-01', S.c.today]; }
+  }
+  return [SD.from || S.c.today, SD.to || S.c.today];
+}
+const fmtRange = (a, b) => a === b ? dmy(a) : dmy(a) + ' – ' + dmy(b);
+function delta(cur, prev, upIsGood) {
+  if (!prev && !cur) return '<span class="muted">no change</span>';
+  if (!prev) return '<span class="muted">new</span>';
+  const p = Math.round((cur - prev) / prev * 100);
+  if (!p) return '<span class="muted">same as before</span>';
+  const good = upIsGood ? p > 0 : p < 0;
+  return `<span style="color:${good ? 'var(--green)' : 'var(--red)'};font-weight:600">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%</span> <span class="muted">vs ${prev.toLocaleString('en-IN')}</span>`;
+}
+
+function vSales() {
+  const presets = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This week'], ['last7', 'Last 7 days'], ['month', 'This month'], ['lastmonth', 'Last month'], ['fy', 'This FY'], ['year', 'This year'], ['custom', 'Custom']];
+  if (SD.preset !== 'custom') [SD.from, SD.to] = sdRange(SD.preset);
+  const yNow = +S.c.today.slice(0, 4), years = []; for (let y = yNow; y >= 2025; y--) years.push(y);
+  $('view').innerHTML = `<div class="toolbar" style="justify-content:space-between;align-items:flex-start"><div><h2 class="title">Sales dashboard</h2><p class="sub" style="margin:0">Calls, connects and conversions for the sales team — from the console and Bronzon's sheet.</p></div>
+    <div class="actions">${can('importLeads') ? '<button class="btn btn-line" id="sdImp">⬆ Import leads</button>' : ''}${can('export') ? '<button class="btn btn-line" id="sdExp">⬇ Export</button>' : ''}</div></div>
+    ${chips(presets, SD.preset, 'sdp')}
+    <div class="toolbar"><label class="hint">From</label><input class="input" type="date" id="sdF" value="${SD.from}"><label class="hint">to</label><input class="input" type="date" id="sdT" value="${SD.to}">
+      <label class="hint">or month</label><input class="input" type="month" id="sdM" value="">
+      <select class="input" id="sdY">${opt('', 'or year…')}${years.map(y => opt(String(y), String(y))).join('')}</select>
+      <select class="input" id="sdP">${opt('', 'Everyone')}</select><select class="input" id="sdS">${opt('', 'All sources')}</select></div>
+    <div id="sdBody">${loadingCard()}</div>`;
+  $('view').querySelectorAll('[data-sdp]').forEach(b => b.onclick = () => { SD.preset = b.dataset.sdp; vSales(); });
+  const custom = (a, b) => { SD.preset = 'custom'; SD.from = a; SD.to = b; vSales(); };
+  $('sdF').onchange = () => custom(val('sdF'), val('sdT') < val('sdF') ? val('sdF') : val('sdT'));
+  $('sdT').onchange = () => custom(val('sdF'), val('sdT'));
+  $('sdM').onchange = () => { const [y, m] = val('sdM').split('-').map(Number); if (y) custom(`${y}-${String(m).padStart(2, '0')}-01`, isoD(new Date(y, m, 0, 12))); };
+  $('sdY').onchange = () => { const y = val('sdY'); if (y) custom(y + '-01-01', y + '-12-31'); };
+  if ($('sdExp')) $('sdExp').onclick = () => exportDialog();
+  if ($('sdImp')) $('sdImp').onclick = () => importDialog();
+  loadSales();
+}
+async function loadSales() {
+  try {
+    const r = await api('crmDashboard', { from: SD.from, to: SD.to, poc: SD.poc, src: SD.src });
+    if (!$('sdBody')) return;
+    SD.data = r;
+    $('sdP').innerHTML = opt('', 'Everyone') + r.people.map(p => opt(p, p, p === SD.poc)).join('');
+    $('sdS').innerHTML = opt('', 'All sources') + r.sources.map(p => opt(p, p, p === SD.src)).join('');
+    $('sdP').onchange = () => { SD.poc = val('sdP'); loadSales(); };
+    $('sdS').onchange = () => { SD.src = val('sdS'); loadSales(); };
+    const k = r.kpi, p = r.prev, x = r.extra;
+    const tile = (n, l, help, d, cls) => `<div class="kpi big ${cls || ''}" title="${esc(help)}"><div class="n">${n}</div><div class="l">${l}</div><div class="d">${d}</div></div>`;
+    const prevLbl = fmtRange(r.prevFrom, r.prevTo);
+    const funnel = [['Leads received', x.received], ['Leads dialled', k.dialledLeads], ['Leads connected', k.connectedLeads], ['Prospects', k.prospects], ['Quotes made (console)', x.quotes], ['Won', x.won]];
+    const fMax = Math.max(1, ...funnel.map(f => f[1]));
+    $('sdBody').innerHTML = `
+      <div class="muted" style="margin:-4px 0 10px">${fmtRange(r.from, r.to)} · compared with ${prevLbl} · ${x.bronzonCalls.toLocaleString('en-IN')} calls from Bronzon's sheet, ${x.appCalls.toLocaleString('en-IN')} logged in the console${r.lastImport ? ' · last import ' + esc(r.lastImport.at) : ''}</div>
+      <div class="kpis six">
+        ${tile(k.calls.toLocaleString('en-IN'), 'Total calls', 'Every call made in the period (console + Bronzon\'s sheet).', delta(k.calls, p.calls, true))}
+        ${tile(k.connectedLeads.toLocaleString('en-IN'), 'Leads connected', 'Different leads with at least one call marked Connected.', delta(k.connectedLeads, p.connectedLeads, true), 'green')}
+        ${tile(k.nc.toLocaleString('en-IN'), 'Total NCs', 'Calls not connected: "Not connected", NC 1–5 or answer disconnected.', delta(k.nc, p.nc, false), 'gold')}
+        ${tile(k.newDialled.toLocaleString('en-IN'), 'New leads dialled', 'Leads called for the very first time in this period.', delta(k.newDialled, p.newDialled, true))}
+        ${tile(k.prospects.toLocaleString('en-IN'), 'Prospects generated', 'Leads that turned Hot / Warm or got a quote, demo or site visit.', delta(k.prospects, p.prospects, true), 'green')}
+        ${tile(k.dropped.toLocaleString('en-IN'), 'Leads dropped', 'Leads set to Dropped, Not interested or Wrong lead.', delta(k.dropped, p.dropped, false), 'red')}
+      </div>
+      <div class="kpis">${[
+        { n: x.received.toLocaleString('en-IN'), l: 'New leads received' }, { n: k.connectRate + '%', l: 'Connect rate (connected ÷ calls)' },
+        { n: x.quotes + ' · ' + inr(x.quoteValue), l: 'Quotes made in console' }, { n: x.won + ' · ' + inr(x.wonValue), l: 'Won (closed in period)', c: 'green' },
+        { n: x.dueToday, l: 'Follow-ups due now', c: x.dueToday ? 'gold' : '' }].map(t => `<div class="kpi ${t.c || ''}"><div class="n" style="font-size:20px">${t.n}</div><div class="l">${t.l}</div></div>`).join('')}</div>
+      <div class="grid2" style="align-items:start">
+        <div class="card"><div class="card-h"><h3>Calls per ${r.byDay.length > 62 ? 'month' : 'day'}</h3><div class="spacer"></div><span class="lg"><i style="background:${CH.con}"></i>Connected <i style="background:${CH.nc}"></i>Not connected (NC) <i style="background:${CH.oth}"></i>Other</span></div><div class="card-b" id="sdChart"></div></div>
+        <div class="card"><div class="card-h"><h3>Funnel</h3></div><div class="card-b">${funnel.map(f => `<div class="fun"><div class="fl">${f[0]}</div><div class="fb"><i style="width:${Math.max(f[1] ? 2 : 0, f[1] / fMax * 100)}%"></i></div><div class="fn">${f[1].toLocaleString('en-IN')}</div></div>`).join('')}</div></div>
+      </div>
+      <div class="card"><div class="card-h"><h3>Team performance</h3><div class="spacer"></div><button class="btn btn-ghost btn-sm" id="sdTeamX">⬇ Excel</button></div>${r.byPerson.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Person</th><th class="num">Total calls</th><th class="num">Leads connected</th><th class="num">NCs</th><th class="num">New leads dialled</th><th class="num">Prospects</th><th class="num">Dropped</th><th class="num">Connect rate</th></tr></thead><tbody>
+        ${r.byPerson.map(q => `<tr class="click" data-sdpoc="${esc(q.person)}"><td><b>${esc(q.person)}</b></td><td class="num">${q.calls}</td><td class="num">${q.connectedLeads}</td><td class="num">${q.nc}</td><td class="num">${q.newDialled}</td><td class="num">${q.prospects}</td><td class="num">${q.dropped}</td><td class="num">${q.connectRate}%</td></tr>`).join('')}
+        <tr style="background:var(--teal-l)"><td><b>Total</b></td><td class="num"><b>${k.calls}</b></td><td class="num"><b>${k.connectedLeads}</b></td><td class="num"><b>${k.nc}</b></td><td class="num"><b>${k.newDialled}</b></td><td class="num"><b>${k.prospects}</b></td><td class="num"><b>${k.dropped}</b></td><td class="num"><b>${k.connectRate}%</b></td></tr></tbody></table></div>` : '<div class="empty">No calls in this period.</div>'}</div>
+      <div class="card"><div class="card-h"><h3>By lead source</h3></div>${r.bySource.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Source</th><th class="num">Leads received</th><th class="num">Leads dialled</th><th class="num">Connected</th><th class="num">Prospects</th></tr></thead><tbody>
+        ${r.bySource.map(q => `<tr><td>${esc(q.source)}</td><td class="num">${q.received}</td><td class="num">${q.dialled}</td><td class="num">${q.connected}</td><td class="num">${q.prospects}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">No leads or calls in this period.</div>'}</div>
+      <div class="card"><div class="card-h"><h3>Calls per ${r.byDay.length > 62 ? 'month' : 'day'} (table)</h3></div><div class="scroll" style="max-height:320px"><table class="tbl"><thead><tr><th>Date</th><th class="num">Calls</th><th class="num">Connected</th><th class="num">NC</th><th class="num">Other</th><th class="num">New leads</th></tr></thead><tbody>
+        ${sdSeries(r).slice().reverse().map(d => `<tr><td>${esc(d.label)}</td><td class="num">${d.calls}</td><td class="num">${d.connected}</td><td class="num">${d.nc}</td><td class="num">${d.other}</td><td class="num">${d.leads}</td></tr>`).join('')}</tbody></table></div></div>`;
+    sdDrawChart(r);
+    $('sdBody').querySelectorAll('[data-sdpoc]').forEach(tr => tr.onclick = () => { SD.poc = tr.dataset.sdpoc; loadSales(); });
+    $('sdTeamX').onclick = () => downloadTable('Sales team KPIs', ['Person', 'Total calls', 'Leads connected', 'Connected calls', 'NCs', 'New leads dialled', 'Prospects generated', 'Leads dropped', 'Connect rate %'],
+      r.byPerson.map(q => [q.person, q.calls, q.connectedLeads, q.connectedCalls, q.nc, q.newDialled, q.prospects, q.dropped, q.connectRate]), 'xlsx', r.from, r.to);
+  } catch (e) { crmErr(e); if ($('sdBody')) $('sdBody').innerHTML = '<div class="card"><div class="empty">Could not load the dashboard.</div></div>'; }
+}
+function sdSeries(r) {
+  if (r.byDay.length <= 62) return r.byDay.map(d => Object.assign({ label: dmy(d.day) }, d));
+  const m = {};
+  r.byDay.forEach(d => { const k = d.day.slice(0, 7); const o = m[k] = m[k] || { label: new Date(k + '-01T12:00:00').toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }), calls: 0, connected: 0, nc: 0, other: 0, leads: 0 }; ['calls', 'connected', 'nc', 'other', 'leads'].forEach(f => o[f] += d[f]); });
+  return Object.keys(m).sort().map(k => m[k]);
+}
+function sdDrawChart(r) {
+  const box = $('sdChart'); if (!box) return;
+  const s = sdSeries(r);
+  if (!s.some(d => d.calls)) { box.innerHTML = '<div class="empty">No calls in this period.</div>'; return; }
+  const W = Math.max(box.clientWidth || 520, 320), Hh = 220, pl = 36, pb = 26, pt = 10, n = s.length;
+  const max = Math.max(...s.map(d => d.calls)), step = Math.pow(10, Math.floor(Math.log10(max || 1))), top = Math.ceil(max / step) * step || 1;
+  const bw = Math.max(3, Math.min(34, (W - pl - 8) / n - 2)), gx = (W - pl - 8) / n;
+  const y = v => pt + (Hh - pt - pb) * (1 - v / top);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = Math.round(top * i / 4), yy = y(v); g += `<line x1="${pl}" x2="${W - 4}" y1="${yy}" y2="${yy}" stroke="#E3E8E9"/><text x="${pl - 6}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#5B6B70">${v}</text>`; }
+  const every = Math.ceil(n / 10);
+  s.forEach((d, i) => {
+    const x = pl + i * gx + (gx - bw) / 2;
+    let base = Hh - pb;
+    [['connected', CH.con], ['nc', CH.nc], ['other', CH.oth]].forEach(([k, c], j, arr) => {
+      if (!d[k]) return;
+      const h = (Hh - pt - pb) * d[k] / top, yy = base - h;
+      const isTop = arr.slice(j + 1).every(([kk]) => !d[kk]);
+      g += isTop && h > 4 ? `<path d="M${x},${base} V${yy + 3} q0,-3 3,-3 h${bw - 6} q3,0 3,3 V${base} Z" fill="${c}"/>` : `<rect x="${x}" y="${yy}" width="${bw}" height="${Math.max(h - (j ? 1 : 0), 0.5)}" fill="${c}"/>`;
+      base = yy - 1;
+    });
+    g += `<rect x="${pl + i * gx}" y="${pt}" width="${gx}" height="${Hh - pt - pb}" fill="transparent" data-tip="${esc(d.label)}|${d.calls}|${d.connected}|${d.nc}|${d.other}"/>`;
+    if (i % every === 0) g += `<text x="${x + bw / 2}" y="${Hh - 8}" text-anchor="middle" font-size="10" fill="#5B6B70">${esc(d.label.replace(/ \d{2,4}$/, ''))}</text>`;
+  });
+  box.innerHTML = `<div style="position:relative"><svg width="100%" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Calls per day, split into connected, not connected and other">${g}</svg><div class="tip" hidden></div></div>`;
+  const tip = box.querySelector('.tip');
+  box.querySelectorAll('[data-tip]').forEach(el => {
+    el.onmouseenter = ev => { const [l, c, cn, nc, o] = el.dataset.tip.split('|'); tip.innerHTML = `<b>${l}</b><br>${c} calls<br><i style="background:${CH.con}"></i>${cn} connected<br><i style="background:${CH.nc}"></i>${nc} not connected<br><i style="background:${CH.oth}"></i>${o} other`; tip.hidden = false; };
+    el.onmousemove = ev => { const b = box.getBoundingClientRect(); tip.style.left = Math.min(ev.clientX - b.left + 12, b.width - 150) + 'px'; tip.style.top = (ev.clientY - b.top - 10) + 'px'; };
+    el.onmouseleave = () => tip.hidden = true;
+  });
+}
+
+/* ---------- Excel / CSV ---------- */
+let XLSX_P = null;
+function xlsxLib() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!XLSX_P) XLSX_P = new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = () => ok(window.XLSX); s.onerror = () => { XLSX_P = null; bad(new Error('Could not load the Excel tool — check the internet connection or use CSV.')); }; document.head.appendChild(s); });
+  return XLSX_P;
+}
+async function downloadTable(name, head, rows, fmt, from, to) {
+  const fname = `Vetro Power - ${name}${from ? ' - ' + from + (to && to !== from ? ' to ' + to : '') : ''}`.replace(/[\\/:*?"<>|]/g, '-');
+  if (fmt === 'csv') {
+    const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const blob = new Blob(['﻿' + [head].concat(rows).map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    return saveBlob(blob, fname + '.csv');
+  }
+  try {
+    const X = await xlsxLib();
+    const ws = X.utils.aoa_to_sheet([head].concat(rows));
+    ws['!cols'] = head.map((h, i) => ({ wch: Math.min(40, Math.max(String(h).length, ...rows.slice(0, 200).map(r => String(r[i] == null ? '' : r[i]).length)) + 2) }));
+    const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, name.slice(0, 31).replace(/[\\/?*[\]:]/g, ' '));
+    X.writeFile(wb, fname + '.xlsx');
+  } catch (e) { toast(errMsg(e), true); }
+}
+function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+
+function exportDialog(dataset) {
+  const role = S.b.user.role;
+  const sets = [['leads', 'Leads', ['Admin', 'Sales', 'Accounts']], ['calls', 'Calls (every call event)', ['Admin', 'Sales', 'Accounts']], ['team', 'Sales team KPIs (per person)', ['Admin', 'Sales', 'Accounts']],
+    ['quotes', 'Quotes', ['Admin', 'Sales', 'Accounts']], ['jobs', 'Jobs', ['Admin', 'Sales', 'Accounts', 'Inventory']], ['requests', 'Material requests', ['Admin', 'Sales', 'Accounts', 'Inventory']],
+    ['movements', 'Material issues & returns', ['Admin', 'Accounts', 'Inventory']], ['stock', 'Stock (current)', ['Admin', 'Accounts', 'Inventory', 'Sales']], ['spend', 'Ad spend', ['Admin', 'Sales', 'Accounts']]].filter(s => s[2].includes(role));
+  const [f, t] = SD.from ? [SD.from, SD.to] : sdRange('month');
+  crmModal('Export data', `<div class="grid2"><div class="field"><label>What</label><select class="input" id="xD">${sets.map(s => opt(s[0], s[1], s[0] === (dataset || 'leads'))).join('')}</select></div>
+    <div class="field"><label>Format</label><select class="input" id="xF">${opt('xlsx', 'Excel (.xlsx)')}${opt('csv', 'CSV')}</select></div></div>
+    <div class="field"><label>Period</label><div class="chips" style="margin:0">${[['month', 'This month'], ['lastmonth', 'Last month'], ['fy', 'This FY'], ['year', 'This year'], ['all', 'Everything']].map(p => `<button class="chip" data-xp="${p[0]}">${p[1]}</button>`).join('')}</div></div>
+    <div class="grid3"><div class="field"><label>From</label><input class="input" type="date" id="xFrom" value="${f}"></div><div class="field"><label>To</label><input class="input" type="date" id="xTo" value="${t}"></div>
+    <div class="field"><label>or a month</label><input class="input" type="month" id="xM"></div></div><div class="hint">Stock is always today's position. Dates use the lead date, call time, quote date, job creation or movement date.</div>`,
+    async () => {
+      const ds = val('xD'), r = await api('crmExport', ds, val('xFrom'), val('xTo'));
+      if (!r.rows.length) throw new Error('Nothing to export for these dates.');
+      await downloadTable(r.name, r.head, r.rows, val('xF'), val('xFrom'), val('xTo'));
+      return r;
+    }, 'Download', false, r => toast(`Exported ${r.rows.length.toLocaleString('en-IN')} rows`));
+  $('modal').querySelectorAll('[data-xp]').forEach(b => b.onclick = () => {
+    const p = b.dataset.xp; const [a, z] = p === 'all' ? ['', ''] : sdRange(p); $('xFrom').value = a; $('xTo').value = z;
+  });
+  $('xM').onchange = () => { const [y, m] = val('xM').split('-').map(Number); if (y) { $('xFrom').value = `${y}-${String(m).padStart(2, '0')}-01`; $('xTo').value = isoD(new Date(y, m, 0, 12)); } };
+}
+
+const IMPORT_COLS = [['client', 'Customer name *', /^(customer|client|full.?name|name|customer name)$/], ['phone', 'Phone *', /phone|mobile|contact|number|whatsapp/],
+  ['email', 'Email', /e-?mail/], ['city', 'City / area', /city|location|area|address/], ['source', 'Source', /source|platform|channel/],
+  ['need', 'What they need', /need|product|requirement|service|interest/], ['date', 'Lead date', /^(date|lead date|created|created.?time|received|date received)$/],
+  ['poc', 'Person handling', /poc|owner|assigned|handled|sales ?person|caller/], ['followUp', 'Follow-up date', /follow/], ['notes', 'Notes', /note|remark|comment/]];
+function importDialog() {
+  crmModal('Import leads from Excel / CSV', `<p style="margin-top:0">Upload a sheet with one lead per row. The first row must be the column names. Leads whose phone number is already in the console are skipped.</p>
+    <div class="actions"><label class="btn btn-primary">Choose file<input type="file" id="iF" accept=".xlsx,.xls,.csv" hidden></label><button class="btn btn-line" id="iT">Download template</button></div>
+    <div id="iP" style="margin-top:12px"></div>`, null, null, false);
+  $('iT').onclick = () => downloadTable('Lead import template', IMPORT_COLS.map(c => c[1].replace(' *', '')), [['Asha Rao', '9820012345', 'asha@example.com', 'Thane', 'Website', '3 seater sofa + 6 dining chairs', S.c.today, S.b.user.name, S.c.today, 'Called, wants quote']], 'xlsx');
+  $('iF').onchange = async () => {
+    const file = $('iF').files[0]; if (!file) return;
+    try {
+      const X = await xlsxLib();
+      const wb = X.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+      const raw = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, dateNF: 'yyyy-mm-dd', defval: '' }).filter(r => r.some(c => String(c).trim()));
+      if (raw.length < 2) throw new Error('The sheet has no rows under the header.');
+      const head = raw[0].map(h => String(h).trim()), map = {};
+      IMPORT_COLS.forEach(([k, , re]) => { const i = head.findIndex((h, j) => re.test(h.toLowerCase()) && !Object.values(map).includes(j)); if (i > -1) map[k] = i; });
+      const draw = () => {
+        const rows = raw.slice(1).map(r => { const o = {}; Object.keys(map).forEach(k => { if (map[k] !== '' && map[k] > -1) o[k] = String(r[map[k]] == null ? '' : r[map[k]]).trim(); }); if (!o.source && val('iSrc')) o.source = val('iSrc'); return o; });
+        $('iP').innerHTML = `<div class="info">${(raw.length - 1).toLocaleString('en-IN')} rows found in “${esc(file.name)}”. Check which column goes where:</div>
+          <div class="grid3">${IMPORT_COLS.map(([k, l]) => `<div class="field"><label>${l}</label><select class="input" data-map="${k}">${opt('', '— none —')}${head.map((h, i) => opt(String(i), h || 'Column ' + (i + 1), map[k] === i)).join('')}</select></div>`).join('')}</div>
+          ${map.source === undefined ? `<div class="field"><label>Source for all these leads</label><select class="input" id="iSrc">${(S.c.sources.length ? S.c.sources : ["Website","Walk-in","Referral","Meta ads (fb/ig)"]).map(s => opt(s, s)).join('')}</select></div>` : ''}
+          <div class="scroll" style="max-height:180px"><table class="tbl"><thead><tr><th>Customer</th><th>Phone</th><th>City</th><th>Source</th><th>Need</th><th>Date</th></tr></thead><tbody>${rows.slice(0, 5).map(o => `<tr><td>${esc(o.client)}</td><td>${esc(o.phone)}</td><td>${esc(o.city)}</td><td>${esc(o.source)}</td><td>${esc((o.need || '').slice(0, 40))}</td><td>${esc(o.date)}</td></tr>`).join('')}</tbody></table></div>
+          <label class="hint"><input type="checkbox" id="iDup"> Also add leads whose phone number already exists</label>
+          <div class="actions" style="justify-content:flex-end;margin-top:10px"><button class="btn btn-primary" id="iGo">Import ${(raw.length - 1).toLocaleString('en-IN')} leads</button></div>`;
+        $('iP').querySelectorAll('[data-map]').forEach(s => s.onchange = () => { map[s.dataset.map] = s.value === '' ? undefined : +s.value; draw(); });
+        $('iGo').onclick = async () => {
+          if (map.client === undefined || map.phone === undefined) return toast('Choose the customer name and phone columns', true);
+          $('iGo').disabled = true; $('iGo').textContent = 'Importing…';
+          try {
+            const r = await api('crmImportLeads', draw.rows(), $('iDup').checked);
+            $('iP').innerHTML = `<div class="kpis"><div class="kpi green"><div class="n">${r.added}</div><div class="l">Leads added${r.added ? ` (${esc(r.first)} – ${esc(r.last)})` : ''}</div></div><div class="kpi gold"><div class="n">${r.duplicateCount}</div><div class="l">Skipped — phone already in console</div></div><div class="kpi"><div class="n">${r.missingCount}</div><div class="l">Skipped — no name or phone</div></div></div>
+              ${r.duplicateCount ? `<div class="hint">Duplicate rows (sheet row → existing lead): ${esc(r.duplicates.join(', '))}${r.duplicateCount > 50 ? ' …' : ''}</div>` : ''}`;
+            refreshCrm();
+          } catch (e) { toast(errMsg(e), true); $('iGo').disabled = false; $('iGo').textContent = 'Try again'; }
+        };
+        draw.rows = () => raw.slice(1).map(r => { const o = {}; Object.keys(map).forEach(k => { if (map[k] !== undefined) o[k] = String(r[map[k]] == null ? '' : r[map[k]]).trim(); }); if (!o.source && $('iSrc')) o.source = val('iSrc'); return o; });
+      };
+      draw();
+    } catch (e) { toast(errMsg(e), true); }
+  };
+}
+
+/* ---------- one-click quote ---------- */
+async function autoQuote(leadId, btn) {
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = 'Making quote…'; }
+  try {
+    const r = await api('crmAutoQuote', leadId);
+    toast(`${r.label} ready · ${inr(r.total)}`);
+    refreshCrm();
+    const q = await api('crmQuote', r.no);
+    q.basis = r.basis;
+    quoteEditor(q, null);
+  } catch (e) { crmErr(e); }
+  if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; }
+}
+const waQuote = q => { const d = String(q.phone || '').replace(/\D/g, '').slice(-10); if (d.length !== 10 || !q.pdf) return ''; const msg = `Hello ${q.customer}, thank you for your interest in Vetro Power. Please find your quotation ${q.label} for ${q.service} — total ${inr(q.total)}: ${q.pdf}`; return `https://wa.me/91${d}?text=${encodeURIComponent(msg)}`; };
+
 async function refreshCrm() { try { S.c = await api('crmBoot'); renderShell(); } catch (e) { } }
 
 /* ---------- calls dashboard ---------- */
@@ -915,8 +1166,8 @@ async function quoteEditor(q, lead) {
   function render() {
     const lockNote = locked ? `<div class="info">This quote is Won and became <b>${esc(q.job)}</b>. It can no longer be changed.</div>` : '';
     drawerOpen(`<div class="d-head"><div style="flex:1"><h3>${q ? esc(q.label) + ' · ' + esc(q.customer) : 'New quote'}</h3><div class="muted">${q ? pillQ(q.status) + ' · ' + esc(q.by) + ' · ' + esc(q.updated || q.at) : 'Fill the items from the rate card; totals update as you type.'}</div></div><button class="btn btn-ghost" id="dX">✕</button></div>
-      <div class="d-body">${lockNote}
-      ${q && can('editQuote') ? `<div class="actions" style="margin-bottom:12px">${q.pdf ? `<a class="btn btn-line" target="_blank" rel="noopener" href="${esc(q.pdf)}">Open PDF</a>` : ''}
+      <div class="d-body">${q && q.basis ? `<div class="info">⚡ Made from the lead: ${esc(q.basis)} Check the items below, change anything, then save as a new revision.</div>` : ''}${lockNote}
+      ${q && can('editQuote') ? `<div class="actions" style="margin-bottom:12px">${q.pdf ? `<a class="btn btn-line" target="_blank" rel="noopener" href="${esc(q.pdf)}">Open PDF</a>` : ''}${waQuote(q) ? `<a class="btn btn-line" target="_blank" rel="noopener" href="${esc(waQuote(q))}">WhatsApp to customer</a>` : ''}
         ${!locked ? `<button class="btn btn-line" data-st="Sent">Mark sent</button><button class="btn btn-gold" data-st="Won">Mark won → create job</button><button class="btn btn-danger" data-st="Lost">Mark lost</button>` : ''}
         ${q.revisions && q.revisions.length > 1 ? `<span class="muted">Revisions: ${q.revisions.map(r => r.pdf ? `<a class="lk" target="_blank" rel="noopener" href="${esc(r.pdf)}">${r.rev ? 'R' + r.rev : 'Original'}</a>` : '').join(' · ')}</span>` : ''}</div>` : ''}
       <div class="card"><div class="card-h"><h3>1. Customer</h3>${st.leadId ? `<span class="muted">${esc(st.leadId)}</span>` : ''}</div><div class="card-b">
